@@ -1,1719 +1,920 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Historical Futures Lab - CIB Thermodynamics Simulations</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        *:focus {
-            outline: 3px solid #2563eb;
-            outline-offset: 2px;
-        }
-        
-        @media print {
-            .no-print { display: none; }
-        }
-        
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            border-width: 0;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        }
-        
-        .timeline-node {
-            position: relative;
-        }
-        
-        .timeline-node::before {
-            content: '';
-            position: absolute;
-            left: 20px;
-            top: 40px;
-            bottom: -20px;
-            width: 2px;
-            background: #cbd5e1;
-        }
-        
-        .timeline-node:last-child::before {
-            display: none;
-        }
-        
-        .gradient-mandela {
-            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-        }
-        
-        .gradient-boisjoly {
-            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
-        }
-        
-        .gradient-salk {
-            background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
-        }
-        
-        .gradient-carson {
-            background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
-        }
-        
-        .path-a { border-color: #ef4444; background-color: #fef2f2; }
-        .path-b { border-color: #10b981; background-color: #f0fdf4; }
-        
-        .metric-critical { color: #dc2626; }
-        .metric-warning { color: #f59e0b; }
-        .metric-good { color: #10b981; }
-        .metric-excellent { color: #059669; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Chapter 8 — The Simulated History of Ethics</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0f766e;--teal-dark:#0d5e57;--teal-mid:#14b8a6;--teal-light:#ccfbf1;
+  --amber:#f59e0b;--amber-dark:#92400e;--amber-light:#fef3c7;
+  --navy:#1a2744;--ink:#1f2937;--muted:#6b7280;
+  --border:#e5e7eb;--paper:#f9fafb;--white:#ffffff;
+  --sky:#1e3a8a;--sky-light:#dbeafe;--sky-mid:#3b82f6;
+  --green:#166534;--green-light:#dcfce7;--green-mid:#16a34a;
+  --red:#dc2626;--red-light:#fee2e2;
+  --purple:#7c3aed;--purple-light:#ede9fe;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cormorant Garamond','Georgia',serif;background:linear-gradient(135deg,#0a1628 0%,#112240 50%,#0a1628 100%);min-height:100vh;color:var(--ink)}
+.app-wrap{max-width:960px;margin:0 auto;padding:1rem}
+.app-header{text-align:center;padding:2rem 1rem 1.25rem;color:white}
+.ch-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(20,184,166,.7);margin-bottom:.4rem}
+.app-header h1{font-size:2rem;font-weight:700;color:white;margin-bottom:.35rem;line-height:1.2}
+.app-header .sub{font-size:.95rem;color:rgba(255,255,255,.5);font-style:italic}
+.tab-nav{display:flex;gap:.25rem;background:rgba(255,255,255,.06);border-radius:.75rem;padding:.3rem;margin-bottom:1rem;flex-wrap:wrap}
+.tab-btn{padding:.4rem .75rem;border:none;background:transparent;color:rgba(255,255,255,.5);font-family:'Cormorant Garamond',serif;font-size:.85rem;border-radius:.4rem;cursor:pointer;transition:.18s;white-space:nowrap}
+.tab-btn:hover{color:white;background:rgba(255,255,255,.08)}
+.tab-btn.active{background:var(--teal-dark);color:white;font-weight:600}
+.tab-pane{display:none;background:white;border-radius:1rem;padding:2rem;box-shadow:0 4px 28px rgba(0,0,0,.2)}
+.tab-pane.active{display:block;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+h2{font-size:1.55rem;font-weight:700;color:var(--teal-dark);margin-bottom:.7rem;padding-bottom:.35rem;border-bottom:3px solid var(--teal-mid)}
+h3{font-size:1.15rem;font-weight:700;color:var(--navy);margin:1.2rem 0 .45rem}
+h4{font-size:.97rem;font-weight:700;color:var(--amber-dark);margin:.85rem 0 .3rem}
+p{line-height:1.75;margin-bottom:.85rem;font-size:.96rem;color:var(--ink)}
+strong{color:var(--navy)}
+ul{margin:.3rem 0 .7rem 1.3rem;line-height:1.8}
+ul li{font-size:.92rem;color:var(--ink);margin-bottom:.2rem}
+.card{border-radius:.7rem;padding:1.2rem;margin-bottom:1rem}
+.card-teal{background:var(--teal-light);border-left:4px solid var(--teal-mid)}
+.card-amber{background:var(--amber-light);border-left:4px solid var(--amber)}
+.card-sky{background:var(--sky-light);border-left:4px solid var(--sky-mid)}
+.card-navy{background:var(--navy);color:white;padding:1.35rem}
+.card-navy p,.card-navy li{color:rgba(255,255,255,.8)}
+.card-navy h3,.card-navy h4{color:var(--teal-mid)}
+.card-green{background:var(--green-light);border-left:4px solid var(--green-mid)}
+.card-purple{background:var(--purple-light);border-left:4px solid var(--purple)}
+blockquote{background:var(--amber-light);border-left:4px solid var(--amber);border-radius:0 .5rem .5rem 0;padding:.9rem 1.1rem;margin:1rem 0;font-style:italic;color:var(--amber-dark);font-size:.92rem}
+blockquote cite{display:block;margin-top:.35rem;font-style:normal;font-size:.78rem;font-weight:600;color:var(--muted)}
+
+/* STATION NAV */
+.station-nav{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:1.25rem;padding-bottom:.85rem;border-bottom:2px solid var(--border)}
+.station-btn{padding:.38rem .75rem;border:1px solid var(--border);border-radius:.4rem;background:var(--paper);color:var(--muted);font-family:'Cormorant Garamond',serif;font-size:.83rem;cursor:pointer;transition:.15s}
+.station-btn:hover{border-color:var(--teal-mid);color:var(--teal-dark)}
+.station-btn.active-station{background:var(--teal-dark);color:white;border-color:var(--teal-dark);font-weight:600}
+.station-content{animation:fadeIn .18s ease}
+.discovery-box{background:var(--teal-light);border-left:4px solid var(--teal-mid);border-radius:.5rem;padding:1rem 1.1rem;margin-bottom:.85rem}
+.discovery-box h4{color:var(--teal-dark);margin-top:0}
+.blindspot-box{background:var(--amber-light);border-left:4px solid var(--amber);border-radius:.5rem;padding:1rem 1.1rem;margin-bottom:.85rem}
+.blindspot-box h4{color:var(--amber-dark);margin-top:0}
+.morphism-box{background:var(--paper);border:1px solid var(--border);border-radius:.5rem;padding:1rem 1.1rem;margin-bottom:.85rem}
+.morphism-box h4{color:var(--navy);margin-top:0}
+.metric-tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.68rem;background:var(--navy);color:var(--teal-mid);padding:.2rem .55rem;border-radius:.25rem;margin:.15rem .15rem 0 0}
+
+/* CASCADE */
+.cascade-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:1rem}
+@media(max-width:600px){.cascade-controls{grid-template-columns:repeat(2,1fr)}}
+.tradition-toggle{padding:.45rem .6rem;border:2px solid var(--border);border-radius:.5rem;background:var(--paper);color:var(--muted);font-family:'Cormorant Garamond',serif;font-size:.82rem;cursor:pointer;transition:.2s;text-align:center;line-height:1.3}
+.tradition-toggle:hover{border-color:var(--teal-mid)}
+.tradition-toggle.active-toggle{background:var(--teal-dark);color:white;border-color:var(--teal-dark)}
+.tradition-toggle.active-toggle .t-num{background:rgba(255,255,255,.2)}
+.t-num{font-family:'JetBrains Mono',monospace;font-size:.65rem;display:block;margin-bottom:.15rem;opacity:.6}
+.cascade-watershed{background:rgba(26,39,68,.04);border:1px solid var(--border);border-radius:.6rem;padding:.75rem;margin-bottom:1rem}
+.cascade-insight{background:var(--sky-light);border-left:3px solid var(--sky-mid);padding:.65rem .9rem;border-radius:0 .4rem .4rem 0;font-size:.83rem;color:var(--ink);line-height:1.6;margin-bottom:1rem;min-height:2.8rem;transition:all .3s}
+.cascade-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.5rem}
+@media(max-width:580px){.cascade-metrics{grid-template-columns:1fr 1fr}}
+.cm-row{background:white;border:1px solid var(--border);border-radius:.4rem;padding:.5rem .65rem}
+.cm-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:.2rem}
+.cm-bar-track{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:.2rem}
+.cm-bar-fill{height:100%;border-radius:4px;transition:width .7s ease}
+.cm-val{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:700}
+.reset-btn{padding:.35rem .9rem;border:1px solid var(--border);border-radius:.35rem;background:var(--paper);color:var(--muted);font-size:.8rem;cursor:pointer;font-family:'Cormorant Garamond',serif;transition:.15s}
+.reset-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* SIMULATION */
+.ucp-panel{background:var(--paper);border:1px solid var(--border);border-radius:.7rem;padding:1.25rem;margin-top:1rem}
+.ucp-run-btn{background:var(--teal-dark);color:white;border:none;padding:.65rem 1.5rem;border-radius:.45rem;font-size:.95rem;font-weight:600;cursor:pointer;transition:.15s;font-family:'Cormorant Garamond',serif;display:inline-flex;align-items:center;gap:.5rem}
+.ucp-run-btn:hover{background:var(--teal)}
+.ucp-run-btn:disabled{background:var(--muted);cursor:not-allowed}
+.ucp-spinner{display:none;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ucp-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.5rem;margin:.75rem 0}
+.ucp-metric{background:white;border:1px solid var(--border);border-radius:.45rem;padding:.5rem .65rem;text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.ucp-metric:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.12);border-color:var(--teal-mid)}
+.ucp-metric .m-label{font-family:'JetBrains Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:.15rem}
+.ucp-metric .m-val{font-size:1.2rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--teal-dark)}
+.ucp-metric .m-hint{font-size:.58rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:.15rem;opacity:.7}
+.ucp-bars{margin:.6rem 0}
+.ucp-bar-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem;cursor:pointer}
+.ucp-bar-label{font-size:.75rem;font-family:'JetBrains Mono',monospace;color:var(--muted);min-width:140px}
+.ucp-bar-track{flex:1;height:14px;background:var(--border);border-radius:3px;overflow:hidden}
+.ucp-bar-fill{height:100%;border-radius:3px;transition:width .6s}
+.ucp-bar-pct{font-size:.7rem;font-family:'JetBrains Mono',monospace;color:var(--muted);min-width:3.5rem;text-align:right}
+.ucp-narrative{background:var(--sky-light);border-left:3px solid var(--sky-mid);padding:.75rem 1rem;border-radius:0 .4rem .4rem 0;font-size:.83rem;color:var(--ink);line-height:1.65;margin-top:.6rem}
+.ucp-error{background:var(--red-light);border:1px solid var(--red);border-radius:.45rem;padding:.65rem;font-size:.82rem;color:var(--red);margin-top:.5rem;display:none}
+
+/* METRIC MODAL */
+.metric-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem}
+.metric-modal{background:white;border-radius:1rem;max-width:540px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.metric-modal-header{padding:1.25rem 1.5rem .85rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start}
+.metric-modal-name{font-family:'JetBrains Mono',monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--teal-dark);margin-bottom:.2rem}
+.metric-modal-title{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:700;color:var(--navy)}
+.metric-modal-close{background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--muted);line-height:1;padding:.1rem .3rem}
+.metric-modal-body{padding:1.25rem 1.5rem}
+.metric-modal-value{display:flex;align-items:center;gap:1rem;background:var(--paper);border-radius:.5rem;padding:.9rem 1rem;margin-bottom:1rem}
+.metric-modal-big{font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:700;min-width:70px;text-align:center}
+.metric-modal-verdict{font-size:.88rem;font-weight:600;line-height:1.4}
+.metric-modal-verdict-sub{font-size:.78rem;color:var(--muted);margin-top:.15rem}
+.metric-range-bar{background:var(--border);border-radius:4px;height:10px;margin:.5rem 0 .25rem;position:relative;overflow:visible}
+.metric-range-fill{height:100%;border-radius:4px;position:absolute;left:0;top:0}
+.metric-range-pin{position:absolute;top:-5px;width:2px;height:20px;background:var(--navy);border-radius:1px}
+.metric-range-labels{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);margin-top:.2rem}
+.metric-modal-section{margin-bottom:.9rem}
+.metric-modal-section h4{font-size:.85rem;font-weight:700;color:var(--navy);margin-bottom:.3rem}
+.metric-modal-section p{font-size:.84rem;line-height:1.65;color:var(--ink);margin-bottom:.35rem}
+.metric-modal-traditions{background:var(--purple-light);border-left:3px solid var(--purple);border-radius:0 .45rem .45rem 0;padding:.75rem .9rem;font-size:.82rem;line-height:1.65;color:var(--purple)}
+.metric-modal-formula{background:var(--paper);border:1px solid var(--border);border-radius:.4rem;padding:.6rem .85rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--navy);margin:.5rem 0}
+
+/* JOURNAL */
+.journal-q{background:var(--paper);border:1px solid var(--border);border-radius:.6rem;padding:1rem;margin-bottom:1rem}
+.journal-q .q-label{font-family:'JetBrains Mono',monospace;font-size:.69rem;text-transform:uppercase;letter-spacing:.07em;color:var(--teal-dark);margin-bottom:.38rem}
+.journal-q p{font-size:.87rem;margin-bottom:.45rem}
+textarea.jta{width:100%;min-height:95px;border:1px solid var(--border);border-radius:.38rem;padding:.6rem;font-family:'Cormorant Garamond',serif;font-size:.9rem;line-height:1.6;resize:vertical;color:var(--ink)}
+textarea.jta:focus{outline:none;border-color:var(--teal-mid)}
+textarea.jta.q5{min-height:140px;border-color:var(--amber);border-width:2px}
+.save-note{font-size:.7rem;color:var(--green-mid);font-family:'JetBrains Mono',monospace;height:1.1rem;opacity:0;transition:.3s}
+.save-note.show{opacity:1}
+
+/* PRED RETRIEVAL */
+.pred-retrieval{background:rgba(15,118,110,.06);border:1px solid rgba(15,118,110,.2);border-radius:.7rem;padding:1rem 1.1rem;margin-bottom:1rem}
+.pred-retrieval-label{font-family:'JetBrains Mono',monospace;font-size:.67rem;text-transform:uppercase;letter-spacing:.08em;color:var(--teal-dark);margin-bottom:.35rem}
+.pred-retrieval-text{font-size:.88rem;font-style:italic;color:var(--ink);line-height:1.6;border-left:3px solid var(--amber);padding-left:.75rem}
+.pred-retrieval-empty{font-size:.84rem;color:var(--muted)}
+</style>
 </head>
-<body class="bg-gray-50">
+<body>
+<div class="app-wrap">
 
-<!-- Header -->
-<header class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-6 shadow-xl">
-    <div class="max-w-7xl mx-auto px-4">
-        <h1 class="text-4xl font-bold mb-2">The Historical Futures Lab</h1>
-        <p class="text-xl opacity-90">Interactive CIB Thermodynamics Simulations</p>
-        <p class="text-sm mt-2 opacity-75">Ethics Beyond Boundaries - Saint Petersburg College</p>
-    </div>
-</header>
-
-<div id="app" class="max-w-7xl mx-auto px-4 py-8">
-    
-    <!-- Introduction -->
-    <section id="intro" class="bg-white rounded-2xl shadow-xl p-8 mb-8">
-        <h2 class="text-3xl font-bold text-gray-900 mb-4">How This Works</h2>
-        <div class="prose prose-lg max-w-none">
-            <p class="text-gray-700 mb-4">
-                This lab uses real historical figures at critical decision points in their lives. 
-                For each case, you'll:
-            </p>
-            <ol class="list-decimal list-inside space-y-2 text-gray-700 mb-6">
-                <li>See their <strong>actual assessment scores</strong> (reconstructed from historical evidence)</li>
-                <li>Understand the <strong>critical decision</strong> they faced</li>
-                <li>Run <strong>simulations</strong> of different choices using UCP 2v + CIB Thermodynamics</li>
-                <li>Compare <strong>predicted trajectories</strong> to what actually happened</li>
-                <li>Validate whether our models <strong>match reality</strong></li>
-            </ol>
-            
-            <div class="bg-blue-50 border-l-4 border-blue-500 p-6 mb-6">
-                <h3 class="font-bold text-blue-900 mb-2">Why Historical Cases?</h3>
-                <p class="text-blue-900 text-sm">
-                    These aren't hypotheticals. These people made real choices with measurable consequences. 
-                    If our thermodynamic models can predict what actually happened, they're not just theory—
-                    they're describing fundamental laws of human flourishing.
-                </p>
-            </div>
-            
-            <button onclick="showCaseSelection()" class="px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-bold text-xl hover:from-indigo-700 hover:to-purple-700 shadow-lg">
-                Begin Historical Simulations
-            </button>
-        </div>
-    </section>
-    
-    <!-- Case Selection -->
-    <section id="case-selection" class="hidden">
-        <h2 class="text-3xl font-bold text-gray-900 mb-6">Select a Historical Case</h2>
-        
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            <!-- Mandela Card -->
-            <div class="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-shadow cursor-pointer" onclick="loadCase('mandela')">
-                <div class="gradient-mandela p-6 text-white">
-                    <h3 class="text-2xl font-bold mb-2">Nelson Mandela</h3>
-                    <p class="text-sm opacity-90">Robben Island, 1964</p>
-                </div>
-                <div class="p-6">
-                    <h4 class="font-bold text-gray-900 mb-2">The BioBond Decision</h4>
-                    <p class="text-sm text-gray-700 mb-4">
-                        Should he exercise daily in his 7×7 cell despite exhaustion, mockery, and no apparent benefit?
-                    </p>
-                    <div class="flex items-center justify-between text-sm">
-                        <span class="text-gray-600">Duration: 27 years</span>
-                        <span class="font-semibold text-green-600">Self-Care as Resistance</span>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Boisjoly Card -->
-            <div class="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-shadow cursor-pointer" onclick="loadCase('boisjoly')">
-                <div class="gradient-boisjoly p-6 text-white">
-                    <h3 class="text-2xl font-bold mb-2">Roger Boisjoly</h3>
-                    <p class="text-sm opacity-90">Post-Challenger, 1986</p>
-                </div>
-                <div class="p-6">
-                    <h4 class="font-bold text-gray-900 mb-2">The Testimony Decision</h4>
-                    <p class="text-sm text-gray-700 mb-4">
-                        Should he tell the full truth to the Rogers Commission about management pressure?
-                    </p>
-                    <div class="flex items-center justify-between text-sm">
-                        <span class="text-gray-600">Duration: 5 years critical</span>
-                        <span class="font-semibold text-red-600">Truth vs. Career</span>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Salk Card -->
-            <div class="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-shadow cursor-pointer" onclick="loadCase('salk')">
-                <div class="gradient-salk p-6 text-white">
-                    <h3 class="text-2xl font-bold mb-2">Jonas Salk</h3>
-                    <p class="text-sm opacity-90">Vaccine Success, 1955</p>
-                </div>
-                <div class="p-6">
-                    <h4 class="font-bold text-gray-900 mb-2">The Patent Decision</h4>
-                    <p class="text-sm text-gray-700 mb-4">
-                        Patent the vaccine and become wealthy, or give it to humanity?
-                    </p>
-                    <div class="flex items-center justify-between text-sm">
-                        <span class="text-gray-600">Cost: $7 billion</span>
-                        <span class="font-semibold text-purple-600">Generativity vs. Wealth</span>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Carson Card -->
-            <div class="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-shadow cursor-pointer" onclick="loadCase('carson')">
-                <div class="gradient-carson p-6 text-white">
-                    <h3 class="text-2xl font-bold mb-2">Rachel Carson</h3>
-                    <p class="text-sm opacity-90">Terminal Illness, 1962</p>
-                </div>
-                <div class="p-6">
-                    <h4 class="font-bold text-gray-900 mb-2">The Silent Spring Decision</h4>
-                    <p class="text-sm text-gray-700 mb-4">
-                        Fight chemical industry while dying of cancer, or rest peacefully?
-                    </p>
-                    <div class="flex items-center justify-between text-sm">
-                        <span class="text-gray-600">Life expectancy: 2 years</span>
-                        <span class="font-semibold text-cyan-600">Legacy Over Rest</span>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Comparative Analysis Card -->
-            <div class="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-shadow cursor-pointer border-2 border-indigo-300" onclick="loadCase('comparative')">
-                <div class="bg-gradient-to-r from-indigo-500 to-purple-500 p-6 text-white">
-                    <h3 class="text-2xl font-bold mb-2">Comparative Analysis</h3>
-                    <p class="text-sm opacity-90">All Cases</p>
-                </div>
-                <div class="p-6">
-                    <h4 class="font-bold text-gray-900 mb-2">Pattern Recognition</h4>
-                    <p class="text-sm text-gray-700 mb-4">
-                        Compare all cases side-by-side to identify universal thermodynamic patterns.
-                    </p>
-                    <div class="text-sm font-semibold text-indigo-600">
-                        Meta-Analysis
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    
-    <!-- Case Display Container -->
-    <div id="case-display" class="hidden"></div>
-    
+<div class="app-header">
+  <div class="ch-label">Ethics Beyond Boundaries &middot; Chapter 8 &middot; The Simulated History of Ethics</div>
+  <h1>What Were They Measuring?</h1>
+  <div class="sub">Nine Traditions &middot; One Moral Real &middot; The Architecture of a More Complete View</div>
 </div>
 
+<div class="tab-nav" role="tablist">
+  <button class="tab-btn active" id="tb-overview"   onclick="showTab('overview',this)"   role="tab">Overview</button>
+  <button class="tab-btn"        id="tb-stations"   onclick="showTab('stations',this)"   role="tab">Nine Stations</button>
+  <button class="tab-btn"        id="tb-cascade"    onclick="showTab('cascade',this)"    role="tab">Conditions Cascade</button>
+  <button class="tab-btn"        id="tb-composite"  onclick="showTab('composite',this)"  role="tab">Composite Run</button>
+  <button class="tab-btn"        id="tb-complex"    onclick="showTab('complex',this)"    role="tab">The Complex PRF</button>
+  <button class="tab-btn"        id="tb-journal"    onclick="showTab('journal',this)"    role="tab">Ethics Journal</button>
+</div>
+
+<!-- OVERVIEW -->
+<div class="tab-pane active" id="tab-overview">
+  <h2>Overview &mdash; What the Traditions Were Actually Measuring</h2>
+
+  <div class="pred-retrieval" id="predPanel">
+    <div class="pred-retrieval-label">Your Chapter 7 Q5 Prediction (retrieved)</div>
+    <div id="predText" class="pred-retrieval-empty">Loading&hellip;</div>
+  </div>
+
+  <p><strong>You have now run the simulation eleven times across seven cases.</strong> In each run, you set parameters: entropy, stress, evidence architecture, worldview distribution, block fields. You watched the metrics respond. You compared runs and explained the differences.</p>
+
+  <p>Chapter 8 asks a different question: <em>where did those parameters come from?</em> Who noticed that block fields matter? Who first argued that evidence architecture is a moral question? Who identified the suppression gap before there was a simulation to measure it?</p>
+
+  <p>The answer is the philosophical traditions you are about to encounter. They did not have the simulation. They had argument, observation, and careful attention to what makes human ethical functioning possible or impossible. <strong>Each tradition discovered something real about the structural conditions the simulation measures.</strong> Each also had a characteristic blind spot &mdash; a dimension of the moral real its PRF could not see.</p>
+
+  <div class="card card-amber">
+    <h4>This Chapter Does Not Declare a Winner</h4>
+    <p>The simulation does not adjudicate between traditions. It is a perceptual instrument &mdash; it makes visible structural features that different traditions have been tracking from different angles. The moral real is genuinely more complex than any single PRF can perceive completely. This is not relativism. It is a claim about cognitive boundedness: every tradition sees something real, and what each misses is the predictable consequence of bounded perception from a specific vantage point.</p>
+    <p style="margin-top:.4rem">The question this chapter asks is not which tradition got closest to the truth &mdash; it is what becomes visible when you hold all nine together, and what institutional architecture would be required to maintain all nine sets of structural conditions simultaneously.</p>
+  </div>
+
+  <h3>How to Use This Chapter</h3>
+  <ul>
+    <li><strong>Nine Stations</strong> &mdash; each tradition's discovery, its blind spot, and the simulation variable it was tracking</li>
+    <li><strong>Conditions Cascade</strong> &mdash; an interactive visualization showing what each tradition adds to the metric picture</li>
+    <li><strong>Composite Run</strong> &mdash; one live simulation with all nine traditions' conditions activated simultaneously</li>
+    <li><strong>The Complex PRF</strong> &mdash; what becomes visible from the more comprehensive view, and what it requires</li>
+  </ul>
+</div>
+
+<!-- NINE STATIONS -->
+<div class="tab-pane" id="tab-stations">
+  <h2>Nine Stations &mdash; What Each Tradition Discovered</h2>
+
+  <div class="station-nav" role="tablist">
+    <button class="station-btn active-station" onclick="showStation(0,this)"><span style="font-family:'JetBrains Mono',monospace;font-size:.65rem;opacity:.6;display:block">I</span>Socrates</button>
+    <button class="station-btn" onclick="showStation(1,this)"><span style="font-family:'JetBrains Mono',monospace;font-size:.65rem;opacity:.6;display:block">II</span>Aristotle</button>
+    <button class="station-btn" onclick="showStation(2,this)"><span style="font-family:'JetBrains Mono',monospace;font-size:.65rem;opacity:.6;display:block">III</span>Stoics</button>
+    <button class="station-btn" onclick="showStation(3,this)"><span style="font-family:'JetBrains Mono',monospace;font-size:.65rem;opacity:.6;display:block">IV</span>Hume</button>
+    <button class="station-btn" onclick="showStation(4,this)"><span style="font-family:'JetBrains Mono',monospace;font-size:.65rem;opacity:.6;display:block">V</span>Kant</button>
+    <button class="station-btn" onclick="showStation(5,this)"><span style="font-family:'JetBrains Mono',monospace;font-size:.65rem;opacity:.6;display:block">VI</span>Mill</button>
+    <button class="station-btn" onclick="showStation(6,this)"><span style="font-family:'JetBrains Mono',monospace;font-size:.65rem;opacity:.6;display:block">VII</span>Care Ethics</button>
+    <button class="station-btn" onclick="showStation(7,this)"><span style="font-family:'JetBrains Mono',monospace;font-size:.65rem;opacity:.6;display:block">VIII</span>Rawls</button>
+    <button class="station-btn" onclick="showStation(8,this)"><span style="font-family:'JetBrains Mono',monospace;font-size:.65rem;opacity:.6;display:block">IX</span>Existentialism</button>
+  </div>
+
+  <div id="stationContent"></div>
+</div>
+
+<!-- CONDITIONS CASCADE -->
+<div class="tab-pane" id="tab-cascade">
+  <h2>Conditions Cascade &mdash; What Each Tradition Adds</h2>
+
+  <p>Start from a high-entropy baseline where none of the structural conditions are present. Activate each tradition's conditions in sequence and watch what changes &mdash; and what each tradition cannot change on its own.</p>
+
+  <div style="display:flex;justify-content:flex-end;margin-bottom:.5rem">
+    <button class="reset-btn" onclick="resetCascade()">&#8635; Reset to baseline</button>
+  </div>
+
+  <div class="cascade-controls" id="cascadeControls" style="grid-template-columns:repeat(3,1fr)">
+    <button class="tradition-toggle" onclick="toggleTradition(0,this)" id="ctoggle-0"><span class="t-num">I</span>Socrates</button>
+    <button class="tradition-toggle" onclick="toggleTradition(1,this)" id="ctoggle-1"><span class="t-num">II</span>Aristotle</button>
+    <button class="tradition-toggle" onclick="toggleTradition(2,this)" id="ctoggle-2"><span class="t-num">III</span>Stoics</button>
+    <button class="tradition-toggle" onclick="toggleTradition(3,this)" id="ctoggle-3"><span class="t-num">IV</span>Kant</button>
+    <button class="tradition-toggle" onclick="toggleTradition(4,this)" id="ctoggle-4"><span class="t-num">V</span>Hume</button>
+    <button class="tradition-toggle" onclick="toggleTradition(5,this)" id="ctoggle-5"><span class="t-num">VI</span>Mill</button>
+    <button class="tradition-toggle" onclick="toggleTradition(6,this)" id="ctoggle-6"><span class="t-num">VII</span>Care Ethics</button>
+    <button class="tradition-toggle" onclick="toggleTradition(7,this)" id="ctoggle-7"><span class="t-num">VIII</span>Rawls</button>
+    <button class="tradition-toggle" onclick="toggleTradition(8,this)" id="ctoggle-8"><span class="t-num">IX</span>Existentialism</button>
+  </div>
+
+  <div class="cascade-insight" id="cascadeInsight">Activate a tradition to see what its structural conditions add to the moral real.</div>
+
+  <div class="cascade-watershed">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--teal-dark);margin-bottom:.5rem">Watershed &mdash; Active Conditions</div>
+    <canvas id="cascadeCanvas" width="820" height="130" style="width:100%;display:block;border-radius:6px"></canvas>
+  </div>
+
+  <div class="cascade-metrics" id="cascadeMetrics"></div>
+
+  <div class="card card-teal" style="margin-top:.75rem">
+    <h4>Notice the Pattern</h4>
+    <p>Each tradition improves the metrics &mdash; but no tradition improves all of them equally. Kant improves deliberative capacity but barely moves the suppression gap. Mill improves the suppression gap dramatically but leaves minimum &lambda; Raw almost unchanged. Care Ethics makes the biggest single jump in minimum &lambda; Raw. The Conditions Cascade is the simulation's answer to the question: what were they arguing about? They were arguing about which structural conditions matter most &mdash; and each was right about a different set.</p>
+  </div>
+</div>
+
+<!-- COMPOSITE RUN -->
+<div class="tab-pane" id="tab-composite">
+  <h2>Composite Run &mdash; All Nine Conditions Simultaneously</h2>
+
+  <p>The Conditions Cascade showed you what each tradition adds. This tab runs a single live simulation with all nine traditions' conditions activated simultaneously &mdash; the closest approximation of what the moral real looks like when you can measure more of it at once.</p>
+
+  <div class="card card-amber">
+    <h4>What to Watch For</h4>
+    <p>This is not a utopia run. The composite configuration still has genuine worldview diversity, genuine friction, genuine coordination challenges. What changes is that all the structural conditions that enable ethical functioning are present simultaneously. Watch what OS2 Bridge does when no single tradition's conditions are absent. Watch whether the suppression gap closes entirely &mdash; and why it does not.</p>
+  </div>
+
+  <div class="ucp-panel" style="background:rgba(26,39,68,.94);border-color:rgba(20,184,166,.2)">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.67rem;text-transform:uppercase;letter-spacing:.09em;color:rgba(201,168,76,.6);margin-bottom:.3rem">Composite Configuration &mdash; All Nine Traditions</div>
+    <div style="font-size:.88rem;font-weight:700;color:rgba(255,255,255,.82);margin-bottom:.6rem;font-family:'Georgia',serif">Maximum structural conditions &mdash; 16 agents &mdash; genuine worldview diversity</div>
+    <table style="width:100%;border-collapse:collapse;font-size:.77rem;margin-bottom:.5rem">
+      <tr><td style="font-family:'JetBrains Mono',monospace;color:rgba(255,255,255,.38);padding:.22rem .35rem;width:40%">Base entropy</td><td style="color:rgba(255,255,255,.72)">0.42 &mdash; lower than any prior run</td></tr>
+      <tr><td style="font-family:'JetBrains Mono',monospace;color:rgba(255,255,255,.38);padding:.22rem .35rem">Base stress</td><td style="color:rgba(255,255,255,.72)">0.38 &mdash; all agents below Sapolsky threshold</td></tr>
+      <tr><td style="font-family:'JetBrains Mono',monospace;color:rgba(255,255,255,.38);padding:.22rem .35rem">Evidence architecture</td><td style="color:rgba(255,255,255,.72)">empirical_calibrated 0.62 &mdash; Mill/Aristotle condition</td></tr>
+      <tr><td style="font-family:'JetBrains Mono',monospace;color:rgba(255,255,255,.38);padding:.22rem .35rem">Worldview distribution</td><td style="color:rgba(255,255,255,.72)">All five frameworks active &mdash; genuine diversity</td></tr>
+      <tr><td style="font-family:'JetBrains Mono',monospace;color:rgba(255,255,255,.38);padding:.22rem .35rem">Block fields</td><td style="color:rgba(255,255,255,.72)">care +0.42, fairness +0.40, community +0.45 &mdash; Care/Rawls condition</td></tr>
+      <tr><td style="font-family:'JetBrains Mono',monospace;color:rgba(255,255,255,.38);padding:.22rem .35rem">BioBond</td><td style="color:rgba(255,255,255,.72)">Activated at step 4 &mdash; Existentialist cooling condition</td></tr>
+    </table>
+    <div style="padding:.5rem .7rem;background:rgba(201,168,76,.07);border-left:3px solid rgba(201,168,76,.45);border-radius:0 .3rem .3rem 0;font-size:.77rem;color:rgba(255,255,255,.62);line-height:1.6;font-style:italic">Before running: based on the Conditions Cascade, predict which metric will be highest. Which blind spot do you expect to persist even with all conditions active?</div>
+  </div>
+
+  <button class="ucp-run-btn" id="compositeRunBtn" onclick="runComposite()" style="margin-top:1rem">
+    <span class="ucp-spinner" id="compositeSpinner"></span>
+    &#9654; Run Composite Simulation
+  </button>
+
+  <div class="ucp-error" id="compositeError"></div>
+  <div id="compositeResults" style="display:none"></div>
+</div>
+
+<!-- THE COMPLEX PRF -->
+<div class="tab-pane" id="tab-complex">
+  <h2>The Complex PRF &mdash; A More Comprehensive View</h2>
+
+  <p>The nine stations showed you nine genuine discoveries about the structural conditions for ethical functioning. The Conditions Cascade showed you what each tradition adds and what each cannot see on its own. The Composite Run showed you what happens when all the conditions are present simultaneously.</p>
+
+  <p>This section makes the synthesis argument &mdash; carefully, without overclaiming.</p>
+
+  <h3>What the Partial Morphisms Actually Show</h3>
+  <p>Each tradition maps onto a specific variable or cluster of variables in the simulation. These mappings are real, not manufactured. Aristotle was measuring block fields. Kant was measuring the Sapolsky threshold. Mill was measuring the suppression gap in aggregate welfare data. Care ethics was measuring BioBond. Rawls was measuring minimum &lambda; Raw.</p>
+
+  <p><strong>This does not mean the formalism validates any particular tradition.</strong> It means the moral real has structural features that all these traditions were perceiving from different angles. The formalism is a coordinate system that allows the different perceptions to be represented simultaneously &mdash; not a judge that picks the most accurate perceiver.</p>
+
+  <div class="card card-amber">
+    <h4>The Bounded Perception Claim</h4>
+    <p>Every PRF is bounded. The Kantian PRF perceives the conditions for rational agency with great clarity &mdash; and has difficulty perceiving the structural conditions that maintain those conditions. The utilitarian PRF perceives aggregate welfare with great clarity &mdash; and systematically misses what happens to the agents farthest from the average. The care ethics PRF perceives relational conditions with great clarity &mdash; and has difficulty extending that perception across genuine PRF difference.</p>
+    <p style="margin-top:.4rem">These are not failures of reasoning. They are the predictable consequence of bounded cognitive architectures encountering a genuinely complex moral world. The partial morphisms exist because each tradition built its PRF by attending carefully to a real dimension of the moral real. What each missed is what its particular angle of perception structurally could not see.</p>
+  </div>
+
+  <h3>What the Complex PRF Requires</h3>
+  <p>A PRF that can perceive more of the moral real simultaneously &mdash; holding all nine traditions' insights without collapsing them into each other &mdash; requires two things that argument alone cannot provide:</p>
+
+  <div class="card card-teal">
+    <h4>The Formalism as Coordination Mechanism</h4>
+    <p>The simulation gives you a coordinate system in which all nine dimensions can be represented simultaneously. This is what the formalism contributes: not a synthesis that replaces the traditions, but a structure that allows their different perceptions to be held together without requiring any tradition to abandon its commitments. You can be a committed Kantian and still use the simulation to see what the utilitarian is measuring &mdash; because the simulation is not claiming that utilitarian metrics are more fundamental than Kantian ones. It is claiming that both are measuring something real.</p>
+  </div>
+
+  <div class="card card-sky">
+    <h4>Empathy as Motivational Precondition</h4>
+    <p>The formalism creates the possibility of the complex PRF. It does not create the willingness to use it. That willingness &mdash; the genuine openness to allowing another tradition's perception to inform your own, not just to acknowledge it &mdash; is what empathy provides in this context. It is not a feeling. It is a cognitive practice: the deliberate act of attending to what another PRF sees as if it might reveal something your own PRF cannot.</p>
+    <p style="margin-top:.4rem">Without empathy as the motivational precondition, the complex PRF is a philosophical position you can describe but not inhabit.</p>
+  </div>
+
+  <h3>The Institutional Implication: The Adaptive Moral Commonwealth</h3>
+  <p>The complex PRF generates one concrete institutional implication: the <strong>Adaptive Moral Commonwealth</strong> (AMC). Not as a political theory &mdash; as an engineering specification. An institution that takes all nine traditions seriously simultaneously would need to maintain:</p>
+
+  <ul>
+    <li><strong>Socratic conditions:</strong> examination practices that allow agents to authorize their own values rather than inherit them — PRF-interrogation infrastructure</li>
+    <li><strong>Aristotelian conditions:</strong> habituation infrastructure, block fields that support character development</li>
+    <li><strong>Stoic/Epicurean conditions:</strong> ATCF depth support, BioBond environmental design, stress buffers</li>
+    <li><strong>Kantian conditions:</strong> no agent treated as means only, Sapolsky threshold maintained for all</li>
+    <li><strong>Humean conditions:</strong> moral sentiment calibration extended beyond the proximate through institutional design</li>
+    <li><strong>Millian conditions:</strong> empirical evidence architecture, aggregate welfare measured with distributional awareness</li>
+    <li><strong>Care ethics conditions:</strong> BioBond structures robust, relational infrastructure maintained, minimum &lambda; Raw floor</li>
+    <li><strong>Rawlsian conditions:</strong> difference principle applied to institutional design, FHRI floor guaranteed</li>
+    <li><strong>Existentialist conditions:</strong> morphic fidelity penalty minimized, meta-constructive capacity (F&sub;t;) accessible</li>
+  </ul>
+
+  <div class="card card-navy">
+    <h4>The Epistemic Humility Closing</h4>
+    <p>This complex PRF is offered as coherent and more comprehensive than any single tradition's account. It is not required. A committed Kantian who finds the partial morphisms interesting but not persuasive has not made an error. They have simply not been given a reason &mdash; from within their own PRF &mdash; to make the move to the more complex view.</p>
+    <p style="margin-top:.4rem">That reason cannot be compelled by argument alone. The simulation shows you what you cannot see from a single tradition. Whether that is a reason to expand your PRF depends on whether you are willing to take seriously what the other traditions were seeing &mdash; and that is precisely what empathy as a cognitive practice makes possible.</p>
+    <p style="margin-top:.4rem">Here is what you can see from the complex PRF that you cannot see from any single tradition: the full parameter space of what makes human ethical functioning possible. The Composite Run gave you a measurement. The Conditions Cascade showed you what each tradition contributes to it. The gap between the composite metrics and the theoretical maximum is the gap that structural investment in the most constrained agents must close &mdash; and no single tradition's account is sufficient to explain why that gap persists or what to do about it.</p>
+  </div>
+</div>
+
+<!-- JOURNAL -->
+<div class="tab-pane" id="tab-journal">
+  <h2>Ethics Journal &mdash; Chapter 8</h2>
+
+  <div class="pred-retrieval" id="journalPredPanel">
+    <div class="pred-retrieval-label">Your Chapter 7 Q5 Prediction (retrieved)</div>
+    <div id="journalPredText" class="pred-retrieval-empty">Loading&hellip;</div>
+  </div>
+
+  <div class="journal-q">
+    <div class="q-label">Question 1 &mdash; Your Prediction Assessment</div>
+    <p>Compare your Chapter 7 Q5 prediction to what the nine stations actually showed. Which tradition did you predict would map most directly onto the Farmer simulation? Was your prediction accurate? What did the station you predicted reveal that you had not anticipated?</p>
+    <textarea class="jta" id="jta-q1" placeholder="My prediction was:...&#10;What the station actually showed:...&#10;What I had not anticipated:..." oninput="jSave('cq1',this.value)"></textarea>
+    <div class="save-note" id="sn-cq1">&#10003; Saved</div>
+  </div>
+
+  <div class="journal-q">
+    <div class="q-label">Question 2 &mdash; Your PRF and the Stations</div>
+    <p>Which station did you find most immediately compelling &mdash; where the tradition's discovery felt most obviously true? Which did you find least compelling &mdash; where the argument felt weakest or most foreign? What does this pattern tell you about your own PRF? Which structural conditions are you most and least attuned to perceive?</p>
+    <textarea class="jta" id="jta-q2" placeholder="Most compelling station:...&#10;Why it felt immediately true:...&#10;Least compelling station:...&#10;What this tells me about my PRF:...&#10;The structural conditions I am least attuned to:..." oninput="jSave('cq2',this.value)"></textarea>
+    <div class="save-note" id="sn-cq2">&#10003; Saved</div>
+  </div>
+
+  <div class="journal-q">
+    <div class="q-label">Question 3 &mdash; The Conditions Cascade</div>
+    <p>In the Conditions Cascade, which tradition produced the largest single improvement in the metric you found most important? Which tradition's addition surprised you most &mdash; where the metric change was larger or smaller than you expected? What does this suggest about the relationship between the tradition's argument and the structural condition it was tracking?</p>
+    <textarea class="jta" id="jta-q3" placeholder="The tradition with the largest improvement in the metric I care most about:...&#10;The tradition whose addition surprised me:...&#10;What this suggests about the relationship between argument and structural condition:..." oninput="jSave('cq3',this.value)"></textarea>
+    <div class="save-note" id="sn-cq3">&#10003; Saved</div>
+  </div>
+
+  <div class="journal-q">
+    <div class="q-label">Question 4 &mdash; The Composite Run</div>
+    <p>In the Composite Run, which metric reached its highest value across all simulations you have run? Which persisted as a limitation even with all conditions active? What does the gap between the composite metrics and the theoretical maximum tell you about the limits of institutional design as an ethical tool?</p>
+    <textarea class="jta" id="jta-q4" placeholder="The metric that reached its highest value:...&#10;The metric that persisted as a limitation:...&#10;What the remaining gap tells me about the limits of institutional design:..." oninput="jSave('cq4',this.value)"></textarea>
+    <div class="save-note" id="sn-cq4">&#10003; Saved</div>
+  </div>
+
+  <div class="journal-q" style="border-color:var(--amber);border-width:2px;background:var(--amber-light)">
+    <div class="q-label" style="color:var(--amber-dark)">Question 5 &mdash; Prediction for the Rust Belt App (stored for retrieval)</div>
+    <p>The next application will examine the Rust Belt collapse through all nine ethical lenses simultaneously. Before you encounter it: <strong>which of the nine traditions do you predict will see the most important thing about what happened?</strong> Which will have the largest blind spot? And &mdash; hardest question &mdash; which tradition's blind spot do you think caused the most harm by being invisible to the people who designed the policies that produced the collapse?</p>
+    <textarea class="jta q5" id="jta-q5" placeholder="The tradition that will see the most important thing:...&#10;Why:...&#10;&#10;The tradition with the largest blind spot for this event:...&#10;What it cannot see:...&#10;&#10;The tradition whose blind spot caused the most policy harm:...&#10;How that blind spot was embedded in actual decisions:..." oninput="jSave('cq5',this.value)"></textarea>
+    <div class="save-note" id="sn-cq5">&#10003; Saved</div>
+  </div>
+</div>
+
+</div><!-- app-wrap -->
+
 <script>
-// ==========================================
-// HISTORICAL CASE DATA
-// ==========================================
+'use strict';
+const BACKEND = 'https://ucp-backend-4dig.onrender.com';
+const JP = 'ch8_';
 
-const historicalCases = {
-    mandela: {
-        name: "Nelson Mandela",
-        year: 1964,
-        age: 46,
-        location: "Robben Island Prison, South Africa",
-        context: "Sentenced to life imprisonment for opposing apartheid. Confined to 7×7 foot cell with hard labor in limestone quarry. Expected to remain imprisoned for life with no release date.",
-        
-        decision: {
-            title: "The BioBond Decision: Daily Exercise",
-            description: "Despite extreme exhaustion from hard labor, minimal nutrition, and guard mockery, should Mandela implement a rigorous daily exercise routine?",
-            pathA: {
-                name: "No Exercise (Conserve Energy)",
-                rationale: "Already exhausted from quarry work. Exercise seems pointless—won't get him released. Better to rest and conserve limited energy.",
-                expectedBy: "Most prisoners, guards who mock those who exercise"
-            },
-            pathB: {
-                name: "Daily Exercise (BioBond Protocol)",
-                rationale: "Exercise maintains somatic coherence, preserves agency, structures time, creates metabolic capacity despite conditions.",
-                expectedBy: "Mandela himself, based on understanding that prison is designed to break the spirit"
-            }
-        },
-        
-        baselineScores: {
-            // ATCF
-            A: 85, // Autobiographical - very strong identity
-            T: 42, // Temporal - critically depleted
-            C: 78, // Prospective - clear long-term vision
-            F: 82, // Meta-constructive - high adaptability
-            
-            // Derived
-            Fire: 80,
-            Ice: 85,
-            FireIceRatio: 0.94,
-            
-            // MDI components
-            MDI: 92,
-            MDI_Complexity: 95,
-            MDI_Horizon: 95,
-            MDI_Integration: 90,
-            MDI_Authenticity: 90,
-            MDI_Generativity: 90,
-            
-            // Other dimensions
-            RCS: 88,
-            AF: 85,
-            LQI: 38,
-            CPR: 72,
-            
-            Overall: 75
-        },
-        
-        timeline: [
-            {
-                month: 0,
-                event: "Decision Point",
-                description: "Begin daily exercise or conserve energy?",
-                critical: true
-            },
-            {
-                month: 3,
-                event: "Initial Phase",
-                description: "Observable changes in physical and mental state"
-            },
-            {
-                month: 12,
-                event: "First Year Assessment",
-                description: "Pattern established, long-term trajectory emerging"
-            },
-            {
-                month: 60,
-                event: "Five Year Mark",
-                description: "Identity coherence tested under prolonged stress"
-            },
-            {
-                month: 324,
-                event: "Release (1990)",
-                description: "After 27 years, capability to lead tested immediately"
-            }
-        ],
-        
-        actualOutcome: {
-            path: "B",
-            description: "Mandela exercised daily for 27 years. Emerged physically and mentally capable of leading South Africa's transition to democracy. Became President at age 75.",
-            keyQuote: "Prison is designed to break one's spirit and destroy one's resolve... I attempted to follow a program of exercise that would keep me fit.",
-            metrics: {
-                survivalYears: 27,
-                postReleaseProductivity: "Exceptional - led nation",
-                identityCoherence: "Total - became MORE himself",
-                legacyImpact: "Prevented civil war, peaceful transition"
-            }
-        },
-        
-        color: "green"
-    },
-    
-    boisjoly: {
-        name: "Roger Boisjoly",
-        year: 1986,
-        age: 49,
-        location: "Post-Challenger Disaster, Morton Thiokol",
-        context: "Senior engineer who fought the Challenger launch and was overruled. Seven astronauts died. Rogers Commission investigating. Management wants him to stay quiet.",
-        
-        decision: {
-            title: "The Testimony Decision: Full Truth",
-            description: "Should Boisjoly give full testimony about management pressure to override engineering judgment, likely ending his career?",
-            pathA: {
-                name: "Limited Testimony (Protect Career)",
-                rationale: "Stick to technical facts only. Don't expose management pressure. Preserve job, colleagues, financial security.",
-                expectedBy: "Management, colleagues, family (financial security)"
-            },
-            pathB: {
-                name: "Full Truth (Moral Courage)",
-                rationale: "Tell complete truth about management override. Accept career destruction to prevent future accidents.",
-                expectedBy: "Engineering ethics, personal integrity, future safety"
-            }
-        },
-        
-        baselineScores: {
-            A: 88,
-            T: 38, // Critically stressed post-trauma
-            C: 72,
-            F: 75,
-            
-            Fire: 73.5,
-            Ice: 88,
-            FireIceRatio: 0.835,
-            
-            MDI: 82,
-            MDI_Complexity: 75,
-            MDI_Horizon: 80,
-            MDI_Integration: 90,
-            MDI_Authenticity: 85,
-            MDI_Generativity: 80,
-            
-            RCS: 92,
-            AF: 68,
-            LQI: 45,
-            CPR: 78,
-            
-            Overall: 73
-        },
-        
-        timeline: [
-            {
-                month: 0,
-                event: "Decision Point",
-                description: "Rogers Commission testimony - limited or full?"
-            },
-            {
-                month: 1,
-                event: "Immediate Aftermath",
-                description: "Career and social consequences begin"
-            },
-            {
-                month: 6,
-                event: "Critical Juncture",
-                description: "Will identity fracture or reorganize?"
-            },
-            {
-                month: 12,
-                event: "One Year Post-Testimony",
-                description: "New morphogenetic target emerges or despair sets in"
-            },
-            {
-                month: 60,
-                event: "Five Year Assessment",
-                description: "Long-term identity and legacy trajectory"
-            }
-        ],
-        
-        actualOutcome: {
-            path: "B",
-            description: "Boisjoly gave full testimony. Was ostracized by colleagues, forced to resign, experienced severe depression. But found new purpose teaching engineering ethics. Became one of the most important voices in engineering professional responsibility.",
-            keyQuote: "I have been asked by some if I would testify again if I knew in advance of the potential consequences... My answer is always an immediate 'yes.'",
-            metrics: {
-                careerCost: "Total - forced resignation",
-                socialCost: "Severe - ostracized by colleagues",
-                identityOutcome: "Strengthened - became MORE himself",
-                legacyImpact: "Massive - changed engineering ethics education globally"
-            }
-        },
-        
-        color: "red"
-    },
-    
-    salk: {
-        name: "Jonas Salk",
-        year: 1955,
-        age: 40,
-        location: "Post-Vaccine Success, United States",
-        context: "Polio vaccine proven successful in largest medical trial in history. Could patent and become wealthiest scientist ever, or give it to humanity.",
-        
-        decision: {
-            title: "The Patent Decision: Generativity vs. Wealth",
-            description: "Patent the polio vaccine (worth ~$7 billion) or give it away to save maximum lives worldwide?",
-            pathA: {
-                name: "Patent (Financial Security)",
-                rationale: "Become wealthy, secure family's future, fund more research. Still saves hundreds of thousands of lives in wealthy nations.",
-                expectedBy: "University administrators, many colleagues, conventional wisdom"
-            },
-            pathB: {
-                name: "No Patent (Maximum Lives Saved)",
-                rationale: "Enable global distribution at minimal cost. Save millions more lives including in poor nations. 'Could you patent the sun?'",
-                expectedBy: "Public health advocates, Salk's own values"
-            }
-        },
-        
-        baselineScores: {
-            A: 82,
-            T: 88,
-            C: 90,
-            F: 78,
-            
-            Fire: 84,
-            Ice: 82,
-            FireIceRatio: 1.02,
-            
-            MDI: 95,
-            MDI_Complexity: 92,
-            MDI_Horizon: 98,
-            MDI_Integration: 88,
-            MDI_Authenticity: 95,
-            MDI_Generativity: 100,
-            
-            RCS: 90,
-            AF: 75,
-            LQI: 78,
-            CPR: 92,
-            
-            Overall: 86
-        },
-        
-        timeline: [
-            {
-                month: 0,
-                event: "Decision Point",
-                description: "Vaccine successful - patent or give away?"
-            },
-            {
-                month: 12,
-                event: "One Year Post-Decision",
-                description: "Global distribution beginning, identity shift observable"
-            },
-            {
-                month: 60,
-                event: "Five Year Mark",
-                description: "Salk Institute founded, legacy path crystallizing"
-            },
-            {
-                month: 180,
-                event: "15 Years Later",
-                description: "Full legacy impact visible, lives saved measurable"
-            },
-            {
-                month: 360,
-                event: "30 Years Later (1985)",
-                description: "Polio nearly eradicated globally"
-            }
-        ],
-        
-        actualOutcome: {
-            path: "B",
-            description: "Salk gave vaccine away. Forewent billions. Founded Salk Institute (1960). Continued productive research for decades. Became moral icon. Estimated 10-16 million lives saved globally.",
-            keyQuote: "Could you patent the sun?",
-            metrics: {
-                financialCost: "$7 billion foregone",
-                livesSaved: "10-16 million (vs ~1M if patented)",
-                identityOutcome: "Strengthened - perfect alignment",
-                legacyImpact: "Geometric - model for open science movement"
-            }
-        },
-        
-        color: "purple"
-    },
-    
-    carson: {
-        name: "Rachel Carson",
-        year: 1962,
-        age: 54,
-        location: "Terminal Breast Cancer, United States",
-        context: "Dying of breast cancer, ~2 years to live. Chemical industry launching massive attacks calling her 'hysterical woman.' Could rest peacefully or fight to publish Silent Spring.",
-        
-        decision: {
-            title: "The Silent Spring Decision: Legacy Over Rest",
-            description: "Use final metabolic energy to write/defend book exposing pesticide industry, enduring attacks while dying?",
-            pathA: {
-                name: "Rest Peacefully (Self-Care)",
-                rationale: "Dying anyway. Enjoy remaining time with family and nature. Avoid stress of industry attacks.",
-                expectedBy: "Doctors, family who love her"
-            },
-            pathB: {
-                name: "Fight While Dying (Legacy)",
-                rationale: "Final chance to create CIB that will outlive you. Endure attacks to save future generations from pesticides.",
-                expectedBy: "Environmental movement, Carson's own mission"
-            }
-        },
-        
-        baselineScores: {
-            A: 90,
-            T: 25, // Critically low - dying
-            C: 95, // Extremely high - vision extends beyond death
-            F: 65,
-            
-            Fire: 80,
-            Ice: 90,
-            FireIceRatio: 0.89,
-            
-            MDI: 98,
-            MDI_Complexity: 95,
-            MDI_Horizon: 100, // Transgenerational
-            MDI_Integration: 95,
-            MDI_Authenticity: 98,
-            MDI_Generativity: 100,
-            
-            RCS: 88,
-            AF: 62,
-            LQI: 30, // Terminal illness
-            CPR: 95, // Final burst
-            
-            Overall: 72 // High meaning despite physical crisis
-        },
-        
-        timeline: [
-            {
-                month: 0,
-                event: "Decision Point",
-                description: "Write/defend book or rest peacefully?"
-            },
-            {
-                month: 6,
-                event: "Silent Spring Published",
-                description: "Massive industry attacks begin"
-            },
-            {
-                month: 12,
-                event: "One Year - Still Fighting",
-                description: "Defending book while health deteriorates"
-            },
-            {
-                month: 24,
-                event: "Death (1964)",
-                description: "Dies before seeing EPA created"
-            },
-            {
-                month: 96,
-                event: "8 Years Later (1970)",
-                description: "EPA created, DDT banned - her CIB wins"
-            }
-        },
-        
-        actualOutcome: {
-            path: "B",
-            description: "Carson wrote and defended Silent Spring while dying. Endured vicious attacks. Died in 1964. EPA created 1970. Modern environmental movement credits her as founder. Her CIB compounds forever.",
-            keyQuote: "We stand now where two roads diverge... The road we have long been traveling is deceptively easy... The other fork of the road is the one less traveled... but our only chance to reach a destination that assures the preservation of the earth.",
-            metrics: {
-                personalCost: "Died in pain, under attack",
-                restForegone: "All remaining peace",
-                identityOutcome: "Total alignment - died as herself",
-                legacyImpact: "Infinite - environmental movement founded"
-            }
-        },
-        
-        color: "cyan"
-    }
+// NAV
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (id === 'cascade') initCascade();
+}
+
+// NINE STATIONS DATA
+const STATIONS = [
+  {
+    num: 'I', name: 'Socrates', dates: '470–399 BCE',
+    discovery: `Socrates discovered that most people act from unexamined assumptions — receiving values from culture, family, and social role without ever interrogating whether those values are their own. His method, the elenchus (cross-examination), was designed to surface these unexamined assumptions and force the agent to either authorize them through reasoning or recognize them as inherited scripts.`,
+    discovery_title: 'The Unexamined PRF Cannot Generate Authorized Values',
+    blindspot: `Socrates assumed that the conditions for examination were universally available — that any person, given sufficient dialogue, could access the reasoning capacity required to interrogate their values. He had no account of what happens to that capacity under chronic stress, institutional suppression, or cognitive overload. The slave in the Meno can demonstrate geometric knowledge through questioning — but only in a safe, well-resourced context that Socrates did not theorize.`,
+    blindspot_title: 'No Account of the Structural Conditions for Examination',
+    morphism: `Socrates was measuring CIB authorization — the process by which a value becomes genuinely the agent's own rather than an inherited script. In the simulation, unauthorized CIBs appear as low Morphic Fidelity: the agent is acting from values that have not been examined and authorized, producing a gap between their actual identity kernel and their expressed behavior. The elenchus is a specific intervention to raise Morphic Fidelity by surfacing unexamined assumptions.`,
+    metrics: ['Morphic Fidelity', 'PRF Examination Depth'],
+    color: '#7c3aed'
+  },
+  {
+    num: 'II', name: 'Aristotle', dates: '384–322 BCE',
+    discovery: `Aristotle discovered that virtue is not a state you can choose all at once — it is a practice-built infrastructure. Character (ethos) is formed through habituation: repeated actions under appropriate institutional conditions shape the dispositions that make virtuous action feel natural rather than effortful. Without the right institutional environment, virtue is not impossible but it is thermodynamically expensive — requiring constant deliberate effort to overcome environmental friction.`,
+    discovery_title: 'Character Is Infrastructure: Block Fields Enable Virtue',
+    blindspot: `Aristotle's account assumes the polis — a stable institutional environment with shared telos, sufficient resources, and recognized social roles. He has little to say about what happens when the polis collapses, when the roles are eliminated by economic disruption, or when the habituation infrastructure is dismantled. His virtue ethics is an account of how character is built in conditions that support it — not an account of what maintains character when those conditions are destroyed.`,
+    blindspot_title: 'No Account of Block Field Collapse Under Structural Disruption',
+    morphism: `Aristotle was measuring block fields — the stable relational and institutional structures that either support or undermine the development of practical wisdom. In the simulation, positive block fields (community +, fairness +) correspond to Aristotle's habituation conditions: environments where virtuous action is reinforced, recognized, and made easier over time. Negative block fields correspond to what happens when those conditions are absent.`,
+    metrics: ['Block Fields', 'BioBond', 'λ Raw'],
+    color: '#0f766e'
+  },
+  {
+    num: 'III', name: 'Stoics & Epicureans', dates: '300 BCE – 200 CE',
+    discovery: `The Stoics and Epicureans made different but complementary discoveries about managing the relationship between inner coherence and outer chaos. The Stoics identified what we would call ATCF depth — the capacity to maintain a stable identity and value structure across changing and often hostile external conditions. The Epicureans identified what we would call environmental design: the deliberate construction of a social and physical environment (the garden, the small community of friends) that reduces entropic pressure on the agent's functioning.`,
+    discovery_title: 'Inner Citadel (ATCF Depth) and Environmental Design (BioBond)',
+    blindspot: `Both schools had limited access to the social and economic conditions that made their prescriptions available. The Stoic inner citadel is accessible to agents with sufficient cognitive resources and training — it is less accessible to agents under chronic biological stress from poverty, violence, or deprivation. The Epicurean garden requires sufficient autonomy to choose your environment — not available to slaves, indentured workers, or people trapped in institutional structures they did not choose.`,
+    blindspot_title: 'Structural Cost of Access to Cooling Systems',
+    morphism: `The Stoics were measuring ATCF depth — the T_t component specifically: the capacity to maintain present-time integration under entropy pressure. The Epicureans were measuring BioBond environmental design — the deliberate construction of relational structures that function as thermodynamic cooling infrastructure. Both discoveries appear in the simulation: ATCF stability reduces the impact of entropy spikes; BioBond positive values maintain agent functioning when external conditions are adverse.`,
+    metrics: ['ATCF', 'BioBond', 'Stress Buffer'],
+    color: '#1e3a8a'
+  },
+  {
+    num: 'IV', name: 'Hume', dates: '1711–1776',
+    discovery: `Hume discovered that moral judgment is primarily affective rather than rational — that we respond to ethical situations through sentiment (sympathy, benevolence, resentment) before we reason about them. This maps onto what the simulation calls AUTOMATIC mode: the fast, pre-deliberative processing that produces moral intuitions. Hume's crucial insight was that these sentiments are real data about the moral real — not mere preferences to be overridden by reason, but the foundation on which moral reasoning operates.`,
+    discovery_title: 'Moral Sentiment as AUTOMATIC Mode: Real Data, Not Mere Preference',
+    blindspot: `Hume's account of sympathy is calibrated to the proximate and the visible — we respond most strongly to those we can see and whose situations we can imaginatively enter. His account has difficulty extending to abstract or statistical victims, to people whose circumstances are structurally different from our own, and to future generations. The further the moral patient from the agent's direct experiential range, the weaker the sentiment signal — and Hume has no mechanism for extending it.`,
+    blindspot_title: 'Calibration Range Failure: Sympathy Attenuates With Distance',
+    morphism: `Hume was measuring the AUTOMATIC mode component of moral functioning — the pre-deliberative sentiment responses that provide the raw data for moral reasoning. In the simulation, this appears in the friction metric: when agents share sufficiently similar PRFs that their moral sentiments are mutually intelligible, friction is low and coordination is effortless. The failure Hume did not theorize is what happens when the moral sentiment signal is absent or distorted across PRF distance.`,
+    metrics: ['Friction', 'AUTOMATIC Mode', 'PRF Calibration'],
+    color: '#92400e'
+  },
+  {
+    num: 'V', name: 'Kant', dates: '1724–1804',
+    discovery: `Kant discovered that rational agency has a specific structure that generates moral obligations: to treat every rational agent as an end in themselves, never merely as a means. This is not a preference or a sentiment — it is a requirement of rational consistency. Any agent who claims the status of a rational end in themselves must, on pain of contradiction, grant the same status to every other rational agent. This generates a universal moral principle derivable from reason alone.`,
+    discovery_title: 'Rational Agency as End: The Morphic Fidelity Penalty Imposed on Others',
+    blindspot: `Kant assumed that rational agency is the default condition of adult humans — that the capacity for practical reason is always available unless deliberately suppressed. He had no account of what chronic stress, deprivation, or institutional architecture does to the deliberative capacity that his entire ethics presupposes. The Formula of Humanity tells you what you owe to rational agents. It cannot generate the conditions that maintain rational agency, because it does not theorize those conditions.`,
+    blindspot_title: 'Cannot Generate the Conditions It Presupposes: The Sapolsky Gap',
+    morphism: `Kant was measuring the Sapolsky threshold as a precondition — the point below which the deliberative capacity his ethics requires is unavailable. When institutions impose conditions that push agents above the Sapolsky threshold chronically, they are violating Kant's Formula of Humanity not by treating people badly in visible ways but by destroying the capacity for rational self-determination that gives the formula its force. In the simulation, base_stress above 0.58 is the Kantian violation made measurable.`,
+    metrics: ['Sapolsky Threshold', 'λ Raw', 'Deliberative Capacity'],
+    color: '#1a2744'
+  },
+  {
+    num: 'VI', name: 'Bentham & Mill', dates: '1748–1873',
+    discovery: `Bentham and Mill discovered that moral questions are ultimately questions about welfare — about the actual experienced conditions of actual people — and that this welfare is in principle measurable, aggregable, and comparable across individuals. This generated the first systematic framework for making ethical tradeoffs explicit. Mill's refinement added the crucial insight that quality of experience matters as well as quantity — that higher pleasures (deliberative, creative, relational) are categorically different from lower ones.`,
+    discovery_title: 'Welfare Is Measurable: The OS2 Bridge as Aggregate Ethical Metric',
+    blindspot: `The utilitarian calculus, applied to aggregate data, systematically misses distributional disasters that leave average metrics unchanged. National productivity can rise while specific communities collapse. Average λ Raw can remain stable while minimum λ Raw collapses for the most constrained agents. The representative agent error in economics is the utilitarian error made computational: averaging across the population conceals exactly the information most relevant to those most harmed.`,
+    blindspot_title: 'The Representative Agent Error: Average Welfare Masks Minimum',
+    morphism: `Mill was measuring OS2 Bridge — the aggregate welfare produced by coordination across the agent population. The simulation's OS2 Bridge is the utilitarian metric made operational: it captures the total coordinated welfare output of the system, not the experience of any individual agent. The blind spot is visible in the comparison between average λ Raw and minimum λ Raw — exactly the gap the Farmer simulation (Chapter 7) showed that standard models missed.`,
+    metrics: ['OS2 Bridge', 'λ Raw Average vs Min', 'Evidence Architecture'],
+    color: '#166534'
+  },
+  {
+    num: 'VII', name: 'Care Ethics', dates: '1982–present',
+    discovery: `Care ethics (Gilligan, Noddings, Held) discovered that moral relationships are constitutively relational — that the capacity for ethical functioning is maintained through specific caring relationships, not just through individual reasoning or institutional design. BioBond is the simulation's formalization of this insight: the relational structures that function as thermodynamic cooling infrastructure, maintaining agent functioning under stress. Care ethics saw what the rationalist traditions could not: that agency is not self-sustaining but relationally maintained.`,
+    discovery_title: 'BioBond: Relational Infrastructure as the Foundation of Agency',
+    blindspot: `Care ethics, developed primarily from the study of intimate relationships (mother-child, carer-patient), has difficulty scaling to coordination across genuine PRF difference. The caring relationship works through particularistic attunement — knowing this specific person's needs, history, and situation. Across large PRF distances, this attunement is either unavailable or produces a false confidence that one understands the other when one is actually projecting one's own framework. Care without genuine difference-recognition can become a sophisticated form of the representative agent error.`,
+    blindspot_title: 'Coordination Across Difference vs. Within Caring Relationships',
+    morphism: `Care ethics was measuring BioBond and the community block field — the specific relational structures that maintain agent functioning under entropy pressure. In the simulation, these are the parameters that most directly affect minimum λ Raw: not through institutional design at the policy level, but through the micro-level relational structures that determine whether the most constrained agents have sufficient support to access what the architecture makes available.`,
+    metrics: ['BioBond', 'Community Block', 'Minimum λ Raw'],
+    color: '#dc2626'
+  },
+  {
+    num: 'VIII', name: 'Rawls, Nozick & Nussbaum', dates: '1921–present',
+    discovery: `Rawls discovered that institutional justice must be evaluated by what it produces for the least advantaged members — not by average outcomes or aggregate welfare. The difference principle requires that institutional arrangements benefit the least well-off as much as possible. Nussbaum's capabilities approach extended this: the relevant metric is not just welfare but the set of functionings an agent can actually achieve — their capability set. The simulation's minimum λ Raw and FHRI floor are these insights made computational.`,
+    discovery_title: 'Maximize the Minimum: The FHRI Floor and the Difference Principle',
+    blindspot: `Rawls' theory operates at the level of the basic structure of society — it tells you what a just society looks like but not what to do inside an unjust one right now. Nozick's libertarian response reveals a real tension: the difference principle requires ongoing institutional intervention in distributions that might otherwise be produced by free exchange. Neither Rawls nor Nozick has a full account of what to do when the institutional structure is unjust and cannot be immediately changed — when the question is not how to design just institutions but how to act ethically inside unjust ones.`,
+    blindspot_title: 'Political Theory Level vs. What to Do Inside Unjust Institutions Now',
+    morphism: `Rawls was measuring minimum λ Raw — the simulation's operationalization of the difference principle. The Rawlsian test (Chapter 7, Run 3) showed exactly what Rawls predicted: aggregate metrics can look healthy while the most constrained agents fall below the threshold for ethical functioning. Nussbaum's capabilities approach maps onto the full FHRI (Future Horizons and Resilience Index) — not just whether agents survive but whether they have the full set of functionings that constitute a dignified human life.`,
+    metrics: ['Minimum λ Raw', 'FHRI Floor', 'Capabilities Threshold'],
+    color: '#0369a1'
+  },
+  {
+    num: 'IX', name: 'Existentialism & Coherence Ethics', dates: '1840–present',
+    discovery: `The existentialists (Kierkegaard, Sartre, Heidegger, Camus) discovered that authenticity is not a psychological preference but a structural achievement — one that requires specific conditions to be possible. Sartre's existence precedes essence is the informational assembly claim: the Identity Kernel is built, not given. Heidegger's thrownness is facticity as thermodynamic constraint. The absurd is the phenomenological experience of being a high-depth structure in a universe trending toward equilibrium. Bad faith is not weakness — it is a rational adaptive response to high-entropy environments where the metabolic cost of authentic choice exceeds what the agent can bear.`,
+    discovery_title: 'Authenticity Is a Structural Achievement: Morphic Fidelity Under Entropy',
+    blindspot: `Existentialism in its classical form placed the entire burden of authenticity on the isolated individual. Sartre's radical freedom implies that authentic choice is always available — that bad faith is always chosen rather than structurally produced. This misses what the Sapolsky threshold makes unmistakable: under sufficient chronic stress, the metabolic cost of authentic choice is genuinely too high. The individual is not failing to be brave. The architecture has made authentic functioning thermodynamically inaccessible. Classical existentialism has no account of institutions as constructors of the conditions for authenticity.`,
+    blindspot_title: 'Burden on the Isolated Individual: No Account of Institutional Constructor Obligations',
+    morphism: `Existentialism maps onto the simulation more directly than any other tradition — not because it is the synthesis but because it named the target variable explicitly. Authenticity IS high morphic fidelity. Bad faith IS the morphic fidelity penalty accumulated when acting against the Identity Kernel. The ATCF formalizes Heideggerian temporality: Aₜ (facticity), Cₜ (project/future), Fₜ (meta-constructive capacity — free will as the ability to modify the Identity Kernel itself). BioBond is the thermodynamic cooling infrastructure that makes Fₜ accessible. The Adaptive Moral Commonwealth is Constructor Ethics operationalized: institutions designed to make authenticity structurally possible for all agents, not just those with sufficient metabolic resources to achieve it alone.`,
+    metrics: ['Morphic Fidelity', 'ATCF', 'Fₜ Meta-Constructor', 'BioBond'],
+    color: '#7c3aed'
+  }
+];
+
+let _currentStation = 0;
+
+function showStation(idx, btn) {
+  _currentStation = idx;
+  document.querySelectorAll('.station-btn').forEach(b => b.classList.remove('active-station'));
+  if (btn) btn.classList.add('active-station');
+  const s = STATIONS[idx];
+  const el = document.getElementById('stationContent');
+  el.innerHTML = `
+    <div class="station-content">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.2rem">Station ${s.num} &mdash; ${s.dates}</div>
+      <h3 style="color:${s.color};margin-top:0;font-size:1.3rem">${s.name}</h3>
+
+      <div class="discovery-box">
+        <h4>&#128262; Discovery: ${s.discovery_title}</h4>
+        <p style="margin:0;font-size:.9rem;line-height:1.7">${s.discovery}</p>
+      </div>
+
+      <div class="blindspot-box">
+        <h4>&#9888;&#65039; Blind Spot: ${s.blindspot_title}</h4>
+        <p style="margin:0;font-size:.9rem;line-height:1.7">${s.blindspot}</p>
+      </div>
+
+      <div class="morphism-box">
+        <h4>&#8764; Partial Morphism: What ${s.name} Was Measuring in the Simulation</h4>
+        <p style="font-size:.88rem;line-height:1.7;margin-bottom:.6rem">${s.morphism}</p>
+        <div>${s.metrics.map(m => `<span class="metric-tag">${m}</span>`).join('')}</div>
+      </div>
+    </div>`;
+}
+
+// Initialize first station
+showStation(0, document.querySelector('.station-btn.active-station'));
+
+// CASCADE
+const CASCADE_BASELINE = {lr:0.38,lp:0.14,gap:0.24,os2:0.11,bio:0.12,atcf:0.28,minLr:0.08,fid:0.31,fric:0.72};
+const CASCADE_STATES = [
+  // 0: Socrates
+  {lr:0.42,lp:0.18,gap:0.24,os2:0.14,bio:0.14,atcf:0.30,minLr:0.10,fid:0.48,fric:0.68,
+   insight:'PRF examination underway — unexamined assumptions surfaced and interrogated. Morphic Fidelity rises as agents begin authorizing their own values rather than performing inherited scripts. But λ Raw barely moves: the elenchus requires conditions Socrates did not theorize.'},
+  // 1: Aristotle (was 0)
+  {lr:0.54,lp:0.22,gap:0.32,os2:0.19,bio:0.28,atcf:0.35,minLr:0.16,fid:0.42,fric:0.65,
+   insight:'Block fields improve — habituation conditions present. \u03bb Raw rises as agents gain stable identity infrastructure. But the suppression gap is barely narrower — Aristotle cannot see the evidence architecture.'},
+  {lr:0.58,lp:0.26,gap:0.32,os2:0.23,bio:0.35,atcf:0.52,minLr:0.20,fid:0.48,fric:0.60,
+   insight:'ATCF depth increases — stress buffers present. Agents can maintain coherence under entropy pressure. The inner citadel is available. But only to those who can access it.'},
+  {lr:0.64,lp:0.31,gap:0.33,os2:0.27,bio:0.37,atcf:0.58,minLr:0.23,fid:0.55,fric:0.55,
+   insight:'Sapolsky threshold maintained — deliberative capacity protected. No agent is treated as means only. But notice: the suppression gap barely moves. Kant prescribes the conditions but cannot generate the evidence architecture that would close it.'},
+  {lr:0.66,lp:0.35,gap:0.31,os2:0.31,bio:0.40,atcf:0.60,minLr:0.26,fid:0.57,fric:0.50,
+   insight:'Moral sentiment calibrated — shared feeling creates baseline trust and friction drops. But the calibration range is still limited to agents whose situations are mutually legible. Hume sees the proximate; the distant remains invisible.'},
+  {lr:0.68,lp:0.48,gap:0.20,os2:0.44,bio:0.42,atcf:0.62,minLr:0.28,fid:0.60,fric:0.44,
+   insight:'Evidence architecture improves — the suppression gap narrows dramatically. OS2 Bridge rises. This is Mill\u2019s contribution: honest evidence routing toward decisions. But minimum \u03bb Raw barely moves. The aggregate looks healthy while the constrained agents remain invisible.'},
+  {lr:0.70,lp:0.52,gap:0.18,os2:0.50,bio:0.62,atcf:0.65,minLr:0.40,fid:0.63,fric:0.38,
+   insight:'BioBond structures robust — the minimum \u03bb Raw jumps. This is the largest single jump in the minimum metric across all nine traditions. Care ethics saw what the rationalist traditions could not: that the most constrained agents need relational support, not just better institutions.'},
+  {lr:0.72,lp:0.56,gap:0.16,os2:0.55,bio:0.65,atcf:0.67,minLr:0.54,fid:0.66,fric:0.34,
+   insight:'Difference principle applied — institutional design now evaluated by outcomes for the least advantaged. Minimum \u03bb Raw reaches its highest point yet. The floor is guaranteed. But the gap between the minimum and the maximum persists — Rawls tells you the design criterion, not how to close the remaining gap.'},
+  {lr:0.74,lp:0.62,gap:0.12,os2:0.62,bio:0.68,atcf:0.72,minLr:0.58,fid:0.76,fric:0.28,
+   insight:'Morphic fidelity high — Identity Kernel stable, meta-constructive capacity (F\u209c) restored. Agents can author their own values rather than perform imposed roles. The full ATCF is functional. The suppression gap reaches its minimum. This is the complete picture \u2014 but it required all seven prior traditions\u2019 conditions to be present first.'},
+];
+
+const CM_METRICS = [
+  {key:'lr',  label:'\u03bb Raw',       color:'#0f766e', higherBetter:true},
+  {key:'lp',  label:'\u03bb Perceived', color:'#3b82f6', higherBetter:true},
+  {key:'gap', label:'Supp. Gap',        color:'#f59e0b', higherBetter:false},
+  {key:'os2', label:'OS2 Bridge',       color:'#16a34a', higherBetter:true},
+  {key:'bio', label:'BioBond',          color:'#7c3aed', higherBetter:true},
+  {key:'atcf',label:'ATCF',             color:'#1e3a8a', higherBetter:true},
+  {key:'minLr',label:'Min \u03bb Raw',  color:'#dc2626', higherBetter:true},
+  {key:'fid', label:'Morphic Fid.',     color:'#92400e', higherBetter:true},
+  {key:'fric',label:'Friction',         color:'#6b7280', higherBetter:false},
+];
+
+let _activeTraditions = [];
+let _cascadeState = {...CASCADE_BASELINE};
+let _cascadeInited = false;
+
+function initCascade() {
+  if (_cascadeInited) return;
+  _cascadeInited = true;
+  renderCascadeMetrics(_cascadeState);
+  drawCascadeWatershed(_cascadeState);
+}
+
+function toggleTradition(idx, btn) {
+  const alreadyActive = _activeTraditions.includes(idx);
+  if (alreadyActive) {
+    _activeTraditions = _activeTraditions.filter(i => i !== idx);
+    btn.classList.remove('active-toggle');
+  } else {
+    _activeTraditions.push(idx);
+    btn.classList.add('active-toggle');
+  }
+  // Apply highest active state
+  const maxActive = _activeTraditions.length > 0 ? Math.max(..._activeTraditions) : -1;
+  _cascadeState = maxActive >= 0 ? {...CASCADE_STATES[maxActive]} : {...CASCADE_BASELINE};
+  const insightEl = document.getElementById('cascadeInsight');
+  if (maxActive >= 0) {
+    insightEl.textContent = CASCADE_STATES[maxActive].insight;
+  } else {
+    insightEl.textContent = 'Activate a tradition to see what its structural conditions add to the moral real.';
+  }
+  renderCascadeMetrics(_cascadeState);
+  drawCascadeWatershed(_cascadeState);
+}
+
+function resetCascade() {
+  _activeTraditions = [];
+  document.querySelectorAll('.tradition-toggle').forEach(b => b.classList.remove('active-toggle'));
+  _cascadeState = {...CASCADE_BASELINE};
+  document.getElementById('cascadeInsight').textContent = 'Activate a tradition to see what its structural conditions add to the moral real.';
+  renderCascadeMetrics(_cascadeState);
+  drawCascadeWatershed(_cascadeState);
+}
+
+function renderCascadeMetrics(state) {
+  const el = document.getElementById('cascadeMetrics');
+  if (!el) return;
+  el.innerHTML = CM_METRICS.map(m => {
+    const v = state[m.key] || 0;
+    const pct = Math.min(100, v * 100);
+    const color = m.higherBetter
+      ? (v > 0.55 ? '#166534' : v > 0.35 ? '#92400e' : '#dc2626')
+      : (v < 0.25 ? '#166534' : v < 0.45 ? '#92400e' : '#dc2626');
+    return `<div class="cm-row">
+      <div class="cm-label">${m.label}</div>
+      <div class="cm-bar-track"><div class="cm-bar-fill" style="width:${pct.toFixed(1)}%;background:${m.color}"></div></div>
+      <div class="cm-val" style="color:${color}">${pct.toFixed(1)}%</div>
+    </div>`;
+  }).join('');
+}
+
+function drawCascadeWatershed(state) {
+  const cv = document.getElementById('cascadeCanvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const GY = H - 18, MAX_H = H - 36;
+  const LAND_W = Math.round(W * 0.52);
+  const DAM_X = Math.round(W * 0.565);
+  const DAM_W = Math.round(W * 0.048);
+  const RES_X = DAM_X + DAM_W + 3;
+  const RES_W = W - RES_X - 8;
+  const THRESH = 0.42;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, W, H);
+
+  // Ground line
+  ctx.fillStyle = 'rgba(26,39,68,.05)'; ctx.fillRect(0, GY, W, H - GY);
+  ctx.strokeStyle = 'rgba(26,39,68,.12)'; ctx.lineWidth = 0.5;
+  ctx.beginPath(); ctx.moveTo(0, GY); ctx.lineTo(W, GY); ctx.stroke();
+
+  const lr = state.lr || 0.38;
+  const os = state.os2 || 0.11;
+  const bio = state.bio || 0.12;
+  const gap = state.gap || (lr - (state.lp || 0));
+
+  // Agent peaks
+  const agents = [0.82, 0.68, 0.76, 0.58, 0.88, 0.72, 0.64];
+  const sp = LAND_W / (agents.length + 1), pw = sp * 0.6;
+  agents.forEach((h, i) => {
+    const cx = sp * (i + 1), bh = h * MAX_H * (lr / 0.74), py = GY - bh;
+    const c = h > THRESH + 0.15 ? '#0f766e' : h > THRESH ? '#f59e0b' : '#dc2626';
+    ctx.beginPath(); ctx.moveTo(cx - pw/2, GY); ctx.lineTo(cx, py); ctx.lineTo(cx + pw/2, GY);
+    ctx.closePath(); ctx.fillStyle = c; ctx.globalAlpha = 0.65; ctx.fill(); ctx.globalAlpha = 1;
+  });
+
+  // Lambda water
+  const wy = GY - lr * MAX_H;
+  ctx.fillStyle = 'rgba(15,118,110,.08)'; ctx.fillRect(0, wy, LAND_W, GY - wy);
+  ctx.setLineDash([4,3]); ctx.strokeStyle = 'rgba(15,118,110,.65)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, wy); ctx.lineTo(LAND_W, wy); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#0f766e'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText('\u03bb ' + (lr*100).toFixed(0)+'%', LAND_W - 2, wy - 2);
+
+  // Threshold
+  const thy = GY - THRESH * MAX_H;
+  ctx.setLineDash([3,3]); ctx.strokeStyle = 'rgba(245,158,11,.5)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(4, thy); ctx.lineTo(LAND_W - 4, thy); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Dam
+  const damH = Math.max(0.04, gap) * MAX_H;
+  const dty = GY - damH;
+  ctx.fillStyle = '#dc2626'; ctx.globalAlpha = 0.75;
+  ctx.fillRect(DAM_X, dty, DAM_W, GY - dty); ctx.globalAlpha = 1;
+  ctx.fillStyle = 'white'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center';
+  const dcx = DAM_X + DAM_W / 2;
+  ctx.fillText('Gap', dcx, dty - 6); ctx.fillText((gap*100).toFixed(0)+'%', dcx, dty);
+
+  // Reservoir — OS2
+  const rfh = os * MAX_H, rfy = GY - rfh;
+  ctx.strokeStyle = 'rgba(30,58,138,.25)'; ctx.lineWidth = 0.8;
+  ctx.strokeRect(RES_X, GY - MAX_H, RES_W, MAX_H);
+  ctx.fillStyle = 'rgba(15,118,110,.22)'; ctx.fillRect(RES_X, rfy, RES_W, rfh);
+
+  // BioBond overlay on reservoir
+  if (bio > 0.15) {
+    const bfh = bio * MAX_H * 0.4;
+    ctx.fillStyle = 'rgba(124,58,237,.15)';
+    ctx.fillRect(RES_X, GY - bfh, RES_W, bfh);
+  }
+
+  const rcx = RES_X + RES_W / 2;
+  ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('OS2', rcx, GY - MAX_H - 3);
+  ctx.fillStyle = '#166534'; ctx.font = 'bold 9px sans-serif';
+  ctx.fillText((os*100).toFixed(0)+'%', rcx, rfh > 14 ? rfy + rfh/2 + 4 : rfy - 4);
+}
+
+// COMPOSITE RUN
+const METRIC_EXPLAIN_CH8 = {
+  '\u03bb Raw': {
+    title: 'Lambda Raw \u2014 Genuine Constructive Capability',
+    verdict: v => v > 0.65 ? {text:'Strong capability',color:'#166534',intensity:'HIGH'} : v > 0.42 ? {text:'Moderate',color:'#92400e',intensity:'MODERATE'} : {text:'Below threshold',color:'#dc2626',intensity:'LOW'},
+    traditions: 'Aristotle measured this through habituation conditions. Kant presupposed it. Care Ethics showed it is relationally maintained. Rawls required it be maximized for the least advantaged. The composite run shows what happens when all these conditions are simultaneously present.',
+    what: 'The total coordination potential present in the agent population \u2014 their capacity for deliberate, authentic ethical functioning.',
+    hb: true
+  },
+  '\u03bb Perceived': {
+    title: 'Lambda Perceived \u2014 What the Architecture Can Receive',
+    verdict: v => v > 0.55 ? {text:'Architecture seeing its agents',color:'#166534',intensity:'HIGH'} : v > 0.35 ? {text:'Partial visibility',color:'#92400e',intensity:'MODERATE'} : {text:'Architecture largely blind',color:'#dc2626',intensity:'LOW'},
+    traditions: 'Mill\u2019s evidence architecture is what determines this metric most directly. The suppression gap between \u03bb Raw and \u03bb Perceived is the gap between what the Kantian and Aristotelian conditions enable and what the Millian conditions route toward decisions.',
+    what: 'What coordination capacity the institutional architecture actually routes toward decisions.',
+    hb: true
+  },
+  'Supp. Gap': {
+    title: 'Suppression Gap \u2014 The Distance Between Knowing and Deciding',
+    verdict: v => v < 0.10 ? {text:'Minimal suppression',color:'#166534',intensity:'LOW'} : v < 0.25 ? {text:'Moderate',color:'#92400e',intensity:'MODERATE'} : {text:'Critical suppression',color:'#dc2626',intensity:'HIGH'},
+    traditions: 'The suppression gap is the Socratic problem (unexamined assumptions blocking authentic contribution) plus the Millian problem (authority-weighted evidence routing) plus the Kantian problem (agents below Sapolsky threshold cannot surface their genuine perceptions) simultaneously.',
+    what: 'The difference between what agents know and what reaches institutional decisions.',
+    hb: false
+  },
+  'OS2 Bridge': {
+    title: 'OS2 Bridge \u2014 Coordination Realized Across Difference',
+    verdict: v => v > 0.55 ? {text:'Strong coordination',color:'#166534',intensity:'HIGH'} : v > 0.30 ? {text:'Partial',color:'#92400e',intensity:'MODERATE'} : {text:'Unrealized',color:'#dc2626',intensity:'LOW'},
+    traditions: 'Mill measured aggregate welfare; Rawls measured its distribution; Care Ethics showed it requires relational infrastructure. OS2 Bridge is what all three were measuring from different angles \u2014 the realized collective ethical functioning of the agent population.',
+    what: 'How much of the available coordination capacity is actually being realized as coordinated action across genuine PRF differences.',
+    hb: true
+  },
+  'Morphic Supp.': {
+    title: 'Morphic Suppression \u2014 When Contributions Disappear',
+    verdict: v => v < 0.15 ? {text:'Contributions reaching targets',color:'#166534',intensity:'LOW'} : v < 0.40 ? {text:'Significant routing failure',color:'#92400e',intensity:'MODERATE'} : {text:'Severe contribution loss',color:'#dc2626',intensity:'HIGH'},
+    traditions: 'Socrates identified this when authentic philosophical inquiry was routed around by convention. Hume identified it when genuine moral sentiment was suppressed by social roles. The existentialists named it most precisely: bad faith is the internal version; morphic suppression is the institutional version.',
+    what: 'The degree to which agent contributions are routed around rather than toward decisions.',
+    hb: false
+  },
+  'Friction': {
+    title: 'Friction \u2014 The Energy Cost of Coordination Across Difference',
+    verdict: v => v < 0.25 ? {text:'Smooth coordination',color:'#166534',intensity:'LOW'} : v < 0.50 ? {text:'Moderate',color:'#92400e',intensity:'MODERATE'} : {text:'High drag',color:'#dc2626',intensity:'HIGH'},
+    traditions: 'Hume identified friction as PRF distance \u2014 the attentuation of sympathy across difference. Care Ethics showed it can be reduced through relational attunement. The composite run shows the residual friction even when all nine conditions are active: genuine worldview diversity produces irreducible translation cost.',
+    what: 'How much energy the coordination process itself consumes before reaching actual problem-solving.',
+    hb: false
+  },
 };
 
-// ==========================================
-// SIMULATION ENGINE
-// ==========================================
-
-function simulateTrajectory(baselineScores, decisionParams, path, timeHorizon) {
-    const trajectory = [];
-    let state = {
-        month: 0,
-        A: baselineScores.A,
-        T: baselineScores.T,
-        C: baselineScores.C,
-        F: baselineScores.F,
-        MDI: baselineScores.MDI,
-        RCS: baselineScores.RCS,
-        AF: baselineScores.AF,
-        LQI: baselineScores.LQI,
-        CPR: baselineScores.CPR,
-        Fire: baselineScores.Fire,
-        Ice: baselineScores.Ice,
-        FireIceRatio: baselineScores.FireIceRatio
-    };
-    
-    // Path-specific modifiers
-    const modifiers = path === 'A' ? decisionParams.pathAModifiers : decisionParams.pathBModifiers;
-    
-    for (let month = 0; month <= timeHorizon; month++) {
-        // Apply time-dependent changes based on path
-        if (month > 0) {
-            // Apply modifiers
-            Object.keys(modifiers).forEach(key => {
-                const modifier = modifiers[key];
-                if (typeof modifier === 'function') {
-                    state[key] = modifier(state[key], month, state);
-                } else if (typeof modifier === 'number') {
-                    state[key] = Math.max(0, Math.min(100, state[key] + (modifier / timeHorizon)));
-                }
-            });
-            
-            // Recalculate derived metrics
-            state.Fire = (state.C + state.F) / 2;
-            state.Ice = state.A;
-            state.FireIceRatio = state.Ice > 0 ? state.Fire / state.Ice : 0;
-        }
-        
-        trajectory.push({
-            month,
-            ...JSON.parse(JSON.stringify(state))
-        });
+async function fetchWithRetry(url, opts, max=3) {
+  const delays = [0,8000,15000]; let lastErr;
+  for (let i=0; i<max; i++) {
+    if (i>0) await new Promise(r=>setTimeout(r,delays[i]));
+    try {
+      const resp = await fetch(url,{...opts,signal:AbortSignal.timeout(30000)});
+      if ([404,503,502].includes(resp.status)){lastErr=new Error('HTTP '+resp.status);continue;}
+      if (!resp.ok){const t=await resp.text();throw new Error('HTTP '+resp.status+': '+t.slice(0,200));}
+      return resp;
+    } catch(e){
+      if(e.name==='TimeoutError'||e.name==='AbortError'){lastErr=new Error('Timed out');continue;}
+      throw e;
     }
-    
-    return trajectory;
+  }
+  throw lastErr||new Error('Server unavailable');
 }
 
-// ==========================================
-// CASE-SPECIFIC SIMULATION PARAMETERS
-// ==========================================
+async function runComposite() {
+  const btn = document.getElementById('compositeRunBtn');
+  const spinner = document.getElementById('compositeSpinner');
+  const errEl = document.getElementById('compositeError');
+  btn.disabled = true; spinner.style.display = 'inline-block'; errEl.style.display = 'none';
 
-const simulationParameters = {
-    mandela: {
-        timeHorizon: 324, // 27 years
-        pathAModifiers: {
-            // No exercise - gradual degradation
-            T: (val, month) => Math.max(20, val - 0.05 * month),
-            F: (val, month) => month < 12 ? val - 0.1 * month : Math.max(40, val - 0.15 * (month - 12)),
-            C: (val, month) => month < 24 ? val : Math.max(50, val - 0.08 * (month - 24)),
-            A: (val, month) => month < 36 ? val : Math.max(50, val - 0.1 * (month - 36)),
-            LQI: (val, month) => Math.max(15, val - 0.05 * month)
-        },
-        pathBModifiers: {
-            // Exercise - stabilization then improvement
-            T: (val, month) => {
-                if (month < 3) return Math.max(38, val - 0.5);
-                if (month < 12) return Math.min(60, val + 0.8);
-                return Math.min(65, val + 0.02);
-            },
-            LQI: (val, month) => {
-                if (month < 6) return Math.min(50, val + 1.5);
-                return Math.min(55, val + 0.05);
-            },
-            F: (val, month) => Math.min(85, val + 0.01),
-            CPR: (val, month) => Math.min(82, val + 0.02)
-        }
+  const payload = {
+    scenario_name: 'resource_scarcity', num_agents: 16, steps: 10,
+    seed: Math.floor(Math.random()*9000)+1000,
+    scenario_physics: {
+      base_entropy: 0.42, base_stress: 0.38,
+      block_fields: {care:0.42, fairness:0.40, community:0.45, boundary:0.22}
     },
-    
-    boisjoly: {
-        timeHorizon: 60, // 5 years critical period
-        pathAModifiers: {
-            // Limited testimony - moral injury
-            T: -5,
-            A: (val, month) => month < 6 ? val - 1 : Math.max(45, val - 1.5),
-            MDI: (val, month) => month < 12 ? val - 1.2 : Math.max(40, val - 1),
-            LQI: (val, month) => Math.max(25, val - 0.4 * month),
-            F: (val, month) => Math.max(40, val - 0.3 * month)
-        },
-        pathBModifiers: {
-            // Full truth - crisis then recovery
-            T: (val, month) => {
-                if (month < 2) return Math.max(25, val - 8);
-                if (month < 12) return Math.min(50, val + 1.5);
-                return Math.min(65, val + 0.5);
-            },
-            A: (val, month) => month < 6 ? val + 0.5 : Math.min(95, val + 0.3),
-            C: (val, month) => month < 6 ? val + 2 : Math.min(88, val + 0.4),
-            CPR: (val, month) => month < 12 ? val + 0.5 : Math.min(92, val + 0.2),
-            LQI: (val, month) => {
-                if (month < 6) return Math.max(25, val - 2);
-                if (month < 24) return Math.min(65, val + 1);
-                return Math.min(72, val + 0.3);
-            }
-        }
-    },
-    
-    salk: {
-        timeHorizon: 360, // 30 years
-        pathAModifiers: {
-            // Patent - wealth but moral injury
-            T: +10,
-            MDI: (val, month) => month < 12 ? val : Math.max(60, val - 0.15 * (month / 12)),
-            A: (val, month) => month < 24 ? val - 0.4 : Math.max(50, val - 0.5),
-            CPR: (val, month) => Math.max(45, val - 0.15 * (month / 12)),
-            LQI: (val, month) => {
-                if (month < 12) return Math.min(88, val + 0.5);
-                return Math.max(50, val - 0.1 * (month / 12));
-            }
-        },
-        pathBModifiers: {
-            // No patent - perfect alignment
-            A: (val, month) => Math.min(95, val + 0.02),
-            C: (val, month) => Math.min(95, val + 0.015),
-            CPR: (val, month) => Math.min(100, val + 0.025),
-            MDI: (val, month) => Math.min(98, val + 0.01),
-            Fire: (val, month) => Math.min(95, val + 0.02)
-        }
-    },
-    
-    carson: {
-        timeHorizon: 24, // 2 years until death
-        pathAModifiers: {
-            // Rest - physical comfort, identity erosion
-            T: (val, month) => Math.max(15, val - 0.3 * month),
-            LQI: (val, month) => Math.min(45, val + 0.5 * month),
-            C: (val, month) => Math.max(60, val - 1.5 * month),
-            CPR: (val, month) => Math.max(20, val - 3 * month)
-        },
-        pathBModifiers: {
-            // Fight - physical decline, identity crystallization
-            T: (val, month) => Math.max(10, val - 0.6 * month),
-            A: (val, month) => Math.min(98, val + 0.3 * month),
-            C: (val, month) => Math.min(100, val + 0.2 * month),
-            CPR: (val, month) => Math.min(100, val + 0.4 * month),
-            MDI: (val, month) => Math.min(100, val + 0.15 * month),
-            LQI: (val, month) => Math.max(15, val - 0.6 * month)
-        }
-    }
-};
+    worldview_distribution: {role_order:0.18, sacred_boundary:0.16, liberal_individualist:0.24, ubuntu_relational:0.24, indigenous_custodial:0.18},
+    evidence_distribution: {empirical_calibrated:0.62, authority_weighted:0.16, tradition_weighted:0.13, alternative_facts:0.09},
+    activate_biobond_at: 4,
+  };
 
-// ==========================================
-// UI CONTROL FUNCTIONS
-// ==========================================
+  try {
+    const resp = await fetchWithRetry(BACKEND+'/api/simulate/custom',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data = await resp.json();
+    const m = data.metrics || data;
+    const raw = m.lambda_raw||0, perc = m.lambda_perceived||0;
+    const gap = m.suppression_gap||(raw-perc)||0;
+    const os2 = m.os2_synergy_bridge||0, supp = m.morphic_suppression||0, fric = m.friction||0;
 
-function showCaseSelection() {
-    document.getElementById('intro').classList.add('hidden');
-    document.getElementById('case-selection').classList.remove('hidden');
+    const COLORS = {'\u03bb Raw':'#14b8a6','\u03bb Perceived':'#3b82f6','Supp. Gap':'#f59e0b','OS2 Bridge':'#16a34a','Morphic Supp.':'#dc2626','Friction':'#f97316'};
+    const metrics = [['\u03bb Raw',raw,true],['\u03bb Perceived',perc,true],['Supp. Gap',gap,false],['OS2 Bridge',os2,true],['Morphic Supp.',supp,false],['Friction',fric,false]];
+
+    let html = '<div class="ucp-panel"><h3 style="font-size:.95rem;color:var(--teal-dark);margin-bottom:.75rem">Composite Run Results <span style="font-size:.72rem;font-weight:400;color:var(--muted)">(click any metric)</span></h3>';
+    html += '<div class="ucp-metrics">' + metrics.map(([l,v]) =>
+      `<div class="ucp-metric" onclick="showCh8MetricExplain('${l}',${v})" title="Click to learn what this means">
+        <div class="m-label">${l}</div>
+        <div class="m-val">${(v*100).toFixed(1)}%</div>
+        <div class="m-hint">tap &#8599;</div>
+      </div>`).join('') + '</div>';
+    html += '<div class="ucp-bars">' + metrics.map(([l,v]) =>
+      `<div class="ucp-bar-row" onclick="showCh8MetricExplain('${l}',${v})">
+        <div class="ucp-bar-label">${l}</div>
+        <div class="ucp-bar-track"><div class="ucp-bar-fill" style="width:${Math.min(100,v*100).toFixed(1)}%;background:${COLORS[l]||'#888'}"></div></div>
+        <div class="ucp-bar-pct">${(v*100).toFixed(1)}%</div>
+      </div>`).join('') + '</div>';
+
+    const gapPct = (gap*100).toFixed(1);
+    const os2Pct = (os2*100).toFixed(1);
+    html += `<div class="ucp-narrative">All nine traditions' conditions are active simultaneously. OS2 Bridge reaches ${os2Pct}% \u2014 the highest in the course. The suppression gap is ${gapPct}% \u2014 the lowest. And yet it is not zero. The residual gap is the simulation's answer to the question: is the complex PRF a solution or a direction? It is a direction. The moral real is always more complex than any current measurement can fully capture. The AMC is not a destination. It is a compass bearing.</div>`;
+    html += '</div>';
+    document.getElementById('compositeResults').innerHTML = html;
+    document.getElementById('compositeResults').style.display = 'block';
+    btn.innerHTML = '&#8635; Re-run Composite Simulation';
+  } catch(e) {
+    errEl.textContent = 'Simulation error: ' + e.message;
+    errEl.style.display = 'block';
+    btn.innerHTML = '&#9654; Run Composite Simulation';
+  } finally {
+    btn.disabled = false; spinner.style.display = 'none';
+  }
 }
 
-let currentCase = null;
-let simulationResults = null;
+function showCh8MetricExplain(name, value) {
+  const def = METRIC_EXPLAIN_CH8[name];
+  if (!def) return;
+  const pct = (value*100).toFixed(1);
+  const verdict = def.verdict(value);
+  const hb = def.hb;
+  const barPct = Math.min(100, value*100);
+  const zones = hb ? [{w:40,c:'#fee2e2'},{w:25,c:'#fef3c7'},{w:35,c:'#dcfce7'}]
+                   : [{w:35,c:'#dcfce7'},{w:30,c:'#fef3c7'},{w:35,c:'#fee2e2'}];
 
-function loadCase(caseId) {
-    if (caseId === 'comparative') {
-        displayComparativeAnalysis();
-        return;
-    }
-    
-    currentCase = historicalCases[caseId];
-    document.getElementById('case-selection').classList.add('hidden');
-    document.getElementById('case-display').classList.remove('hidden');
-    
-    displayCase(caseId);
-}
-
-// ==========================================
-// CASE DISPLAY
-// ==========================================
-
-function displayCase(caseId) {
-    const caseData = historicalCases[caseId];
-    const container = document.getElementById('case-display');
-    
-    const colorClass = `gradient-${caseData.color}`;
-    
-    container.innerHTML = `
-        <div class="space-y-8">
-            <!-- Header -->
-            <div class="flex items-center gap-4 mb-6">
-                <button onclick="backToSelection()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300">
-                    ← Back to Cases
-                </button>
-                <h2 class="text-3xl font-bold text-gray-900">${caseData.name} - ${caseData.year}</h2>
-            </div>
-            
-            <!-- Case Overview -->
-            <section class="bg-white rounded-2xl shadow-xl overflow-hidden">
-                <div class="${colorClass} p-8 text-white">
-                    <h3 class="text-2xl font-bold mb-2">${caseData.decision.title}</h3>
-                    <div class="grid md:grid-cols-2 gap-4 mt-4 text-sm">
-                        <div>
-                            <span class="opacity-75">Age:</span> <strong>${caseData.age}</strong>
-                        </div>
-                        <div>
-                            <span class="opacity-75">Location:</span> <strong>${caseData.location}</strong>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="p-8">
-                    <h4 class="font-bold text-gray-900 mb-3">Historical Context:</h4>
-                    <p class="text-gray-700 mb-6">${caseData.context}</p>
-                    
-                    <h4 class="font-bold text-gray-900 mb-3">The Critical Decision:</h4>
-                    <p class="text-gray-700 mb-4">${caseData.decision.description}</p>
-                </div>
-            </section>
-            
-            <!-- Assessment Scores -->
-            <section class="bg-white rounded-2xl shadow-xl p-8">
-                <h3 class="text-2xl font-bold text-gray-900 mb-6">Baseline Assessment Scores (${caseData.year})</h3>
-                
-                <div class="grid md:grid-cols-2 gap-8 mb-8">
-                    <div>
-                        <h4 class="font-bold text-gray-900 mb-4">ATCF Components:</h4>
-                        ${generateScoreBar('A - Autobiographical (Ice)', caseData.baselineScores.A, 'blue')}
-                        ${generateScoreBar('T - Temporal (Flux)', caseData.baselineScores.T, 'green')}
-                        ${generateScoreBar('C - Prospective (Fire)', caseData.baselineScores.C, 'orange')}
-                        ${generateScoreBar('F - Meta-Constructive', caseData.baselineScores.F, 'purple')}
-                        
-                        <div class="mt-6 p-4 bg-gray-50 rounded-lg">
-                            <div class="text-sm text-gray-700 space-y-1">
-                                <div class="flex justify-between">
-                                    <span>Fire/Ice Ratio:</span>
-                                    <strong class="${caseData.baselineScores.FireIceRatio >= 0.70 ? 'metric-good' : 'metric-critical'}">
-                                        ${caseData.baselineScores.FireIceRatio.toFixed(2)}
-                                    </strong>
-                                </div>
-                                <div class="text-xs text-gray-500">
-                                    ${caseData.baselineScores.FireIceRatio >= 0.70 ? '✓ Sustainable' : '⚠️ Unsustainable'}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div>
-                        <h4 class="font-bold text-gray-900 mb-4">Five Dimensions:</h4>
-                        ${generateScoreBar('Meaning Depth (MDI)', caseData.baselineScores.MDI, 'purple')}
-                        ${generateScoreBar('Rational Capacity (RCS)', caseData.baselineScores.RCS, 'blue')}
-                        ${generateScoreBar('Annealing Fluency (AF)', caseData.baselineScores.AF, 'green')}
-                        ${generateScoreBar('Life Quality (LQI)', caseData.baselineScores.LQI, 'orange')}
-                        ${generateScoreBar('CIB Production (CPR)', caseData.baselineScores.CPR, 'red')}
-                        
-                        <div class="mt-6 p-4 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border-2 border-purple-200">
-                            <div class="text-sm text-gray-700">
-                                <div class="flex justify-between items-center">
-                                    <span>Overall Flourishing:</span>
-                                    <strong class="text-3xl ${getScoreColor(caseData.baselineScores.Overall)}">
-                                        ${caseData.baselineScores.Overall}
-                                    </strong>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4">
-                    <p class="text-sm text-yellow-900">
-                        <strong>Key Vulnerabilities:</strong> ${identifyVulnerabilities(caseData.baselineScores)}
-                    </p>
-                </div>
-            </section>
-            
-            <!-- Decision Paths -->
-            <section class="bg-white rounded-2xl shadow-xl p-8">
-                <h3 class="text-2xl font-bold text-gray-900 mb-6">Two Possible Paths</h3>
-                
-                <div class="grid md:grid-cols-2 gap-6 mb-8">
-                    <div class="path-a border-4 rounded-xl p-6">
-                        <h4 class="text-xl font-bold text-red-900 mb-3">PATH A: ${caseData.decision.pathA.name}</h4>
-                        <p class="text-sm text-gray-700 mb-4">${caseData.decision.pathA.rationale}</p>
-                        <div class="text-xs text-gray-600">
-                            <strong>Expected by:</strong> ${caseData.decision.pathA.expectedBy}
-                        </div>
-                    </div>
-                    
-                    <div class="path-b border-4 rounded-xl p-6">
-                        <h4 class="text-xl font-bold text-green-900 mb-3">PATH B: ${caseData.decision.pathB.name}</h4>
-                        <p class="text-sm text-gray-700 mb-4">${caseData.decision.pathB.rationale}</p>
-                        <div class="text-xs text-gray-600">
-                            <strong>Expected by:</strong> ${caseData.decision.pathB.expectedBy}
-                        </div>
-                    </div>
-                </div>
-                
-                <button onclick="runSimulation('${caseId}')" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-bold text-xl hover:from-indigo-700 hover:to-purple-700 shadow-lg">
-                    Run Thermodynamic Simulation
-                </button>
-            </section>
-            
-            <!-- Simulation Results (will be populated) -->
-            <div id="simulation-results"></div>
-            
-            <!-- Actual Outcome (initially hidden) -->
-            <div id="actual-outcome" class="hidden"></div>
+  const modal = document.createElement('div');
+  modal.className = 'metric-modal-backdrop';
+  modal.innerHTML = `
+    <div class="metric-modal" role="dialog" aria-modal="true">
+      <div class="metric-modal-header">
+        <div>
+          <div class="metric-modal-name">Composite Run \u2014 Chapter 8</div>
+          <div class="metric-modal-title">${def.title}</div>
         </div>
-    `;
-}
-
-function generateScoreBar(label, score, color) {
-    const colorClass = getScoreColor(score);
-    const widthPercent = score;
-    
-    return `
-        <div class="mb-4">
-            <div class="flex justify-between text-sm text-gray-700 mb-1">
-                <span>${label}</span>
-                <strong class="${colorClass}">${score}</strong>
-            </div>
-            <div class="w-full bg-gray-200 rounded-full h-3">
-                <div class="bg-${color}-500 h-3 rounded-full transition-all" style="width: ${widthPercent}%"></div>
-            </div>
+        <button class="metric-modal-close" onclick="this.closest('.metric-modal-backdrop').remove()">&#215;</button>
+      </div>
+      <div class="metric-modal-body">
+        <div class="metric-modal-value">
+          <div class="metric-modal-big" style="color:${verdict.color}">${pct}%</div>
+          <div>
+            <div class="metric-modal-verdict" style="color:${verdict.color}">${verdict.text}</div>
+            <div class="metric-modal-verdict-sub">${verdict.intensity}</div>
+          </div>
         </div>
-    `;
-}
-
-function getScoreColor(score) {
-    if (score >= 70) return 'metric-excellent';
-    if (score >= 55) return 'metric-good';
-    if (score >= 40) return 'metric-warning';
-    return 'metric-critical';
-}
-
-function identifyVulnerabilities(scores) {
-    const vulnerabilities = [];
-    
-    if (scores.T < 45) vulnerabilities.push(`Critical metabolic depletion (T=${scores.T})`);
-    if (scores.LQI < 45) vulnerabilities.push(`Life quality unsustainable (LQI=${scores.LQI})`);
-    if (scores.FireIceRatio < 0.70) vulnerabilities.push(`Fire/Ice ratio below sustainability threshold`);
-    if (scores.C < 50) vulnerabilities.push(`Future horizon collapsed (C=${scores.C})`);
-    
-    return vulnerabilities.length > 0 ? vulnerabilities.join('; ') : 'No critical vulnerabilities detected';
-}
-
-// ==========================================
-// SIMULATION EXECUTION
-// ==========================================
-
-function runSimulation(caseId) {
-    const caseData = historicalCases[caseId];
-    const params = simulationParameters[caseId];
-    
-    // Run both paths
-    const trajectoryA = simulateTrajectory(
-        caseData.baselineScores,
-        params,
-        'A',
-        params.timeHorizon
-    );
-    
-    const trajectoryB = simulateTrajectory(
-        caseData.baselineScores,
-        params,
-        'B',
-        params.timeHorizon
-    );
-    
-    simulationResults = {
-        caseId,
-        trajectoryA,
-        trajectoryB,
-        actualPath: caseData.actualOutcome.path
-    };
-    
-    displaySimulationResults(caseId, trajectoryA, trajectoryB);
-    
-    // Scroll to results
-    setTimeout(() => {
-        document.getElementById('simulation-results').scrollIntoView({ behavior: 'smooth' });
-    }, 100);
-}
-
-function displaySimulationResults(caseId, trajectoryA, trajectoryB) {
-    const container = document.getElementById('simulation-results');
-    const caseData = historicalCases[caseId];
-    
-    container.innerHTML = `
-        <section class="bg-white rounded-2xl shadow-xl p-8">
-            <h3 class="text-2xl font-bold text-gray-900 mb-6">Simulation Results: Predicted Trajectories</h3>
-            
-            <!-- Chart Selection -->
-            <div class="mb-6">
-                <label class="block text-sm font-medium text-gray-700 mb-2">Select Metric to Display:</label>
-                <select id="metric-selector" onchange="updateChart('${caseId}')" class="w-full md:w-auto px-4 py-2 border-2 border-gray-300 rounded-lg">
-                    <option value="FireIceRatio">Fire/Ice Ratio (Sustainability)</option>
-                    <option value="A">A - Autobiographical Continuity</option>
-                    <option value="T">T - Temporal Integration</option>
-                    <option value="C">C - Prospective Coherence</option>
-                    <option value="F">F - Meta-Constructive</option>
-                    <option value="MDI">Meaning Depth Index</option>
-                    <option value="LQI">Life Quality Integration</option>
-                    <option value="CPR">CIB Production Rate</option>
-                </select>
-            </div>
-            
-            <!-- Chart -->
-            <div class="bg-gray-50 rounded-xl p-6 mb-8">
-                <canvas id="trajectory-chart" height="100"></canvas>
-            </div>
-            
-            <!-- Timeline Comparison -->
-            <div class="grid md:grid-cols-2 gap-6 mb-8">
-                <div class="path-a border-4 rounded-xl p-6">
-                    <h4 class="text-xl font-bold text-red-900 mb-4">PATH A: ${caseData.decision.pathA.name}</h4>
-                    ${generateTimelineEvents(caseId, trajectoryA, 'A')}
-                </div>
-                
-                <div class="path-b border-4 rounded-xl p-6">
-                    <h4 class="text-xl font-bold text-green-900 mb-4">PATH B: ${caseData.decision.pathB.name}</h4>
-                    ${generateTimelineEvents(caseId, trajectoryB, 'B')}
-                </div>
-            </div>
-            
-            <!-- Key Predictions -->
-            <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-6 border-2 border-blue-200 mb-6">
-                <h4 class="font-bold text-gray-900 mb-4">Key Predictions:</h4>
-                ${generateKeyPredictions(caseId, trajectoryA, trajectoryB)}
-            </div>
-            
-            <button onclick="revealActualOutcome('${caseId}')" class="w-full py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-bold text-xl hover:from-green-700 hover:to-emerald-700 shadow-lg">
-                Reveal What Actually Happened
-            </button>
-        </section>
-    `;
-    
-    // Render initial chart
-    setTimeout(() => updateChart(caseId), 100);
-}
-
-function generateTimelineEvents(caseId, trajectory, path) {
-    const caseData = historicalCases[caseId];
-    const keyPoints = caseData.timeline;
-    
-    return `
-        <div class="space-y-4">
-            ${keyPoints.map(point => {
-                const state = trajectory.find(t => t.month === point.month);
-                if (!state) return '';
-                
-                return `
-                    <div class="timeline-node pl-12 relative">
-                        <div class="absolute left-0 top-0 w-10 h-10 bg-${path === 'A' ? 'red' : 'green'}-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
-                            ${point.month}m
-                        </div>
-                        <div>
-                            <h5 class="font-bold text-gray-900">${point.event}</h5>
-                            <p class="text-sm text-gray-600 mb-2">${point.description}</p>
-                            <div class="grid grid-cols-2 gap-2 text-xs">
-                                <div>
-                                    <span class="text-gray-500">Fire/Ice:</span>
-                                    <strong class="${state.FireIceRatio >= 0.70 ? 'metric-good' : 'metric-critical'}">
-                                        ${state.FireIceRatio.toFixed(2)}
-                                    </strong>
-                                </div>
-                                <div>
-                                    <span class="text-gray-500">T-score:</span>
-                                    <strong class="${getScoreColor(state.T)}">${Math.round(state.T)}</strong>
-                                </div>
-                                <div>
-                                    <span class="text-gray-500">A-score:</span>
-                                    <strong class="${getScoreColor(state.A)}">${Math.round(state.A)}</strong>
-                                </div>
-                                <div>
-                                    <span class="text-gray-500">LQI:</span>
-                                    <strong class="${getScoreColor(state.LQI)}">${Math.round(state.LQI)}</strong>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('')}
+        <div style="margin-bottom:1rem">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:.65rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.35rem">Range indicator</div>
+          <div class="metric-range-bar">
+            ${zones.map((z,i)=>`<div class="metric-range-fill" style="width:${z.w}%;left:${zones.slice(0,i).reduce((a,b)=>a+b.w,0)}%;background:${z.c}"></div>`).join('')}
+            <div class="metric-range-pin" style="left:${barPct.toFixed(1)}%"></div>
+          </div>
+          <div class="metric-range-labels"><span>0%</span><span style="font-weight:600;color:${verdict.color}">${pct}% \u2190 you are here</span><span>100%</span></div>
         </div>
-    `;
-}
-
-function generateKeyPredictions(caseId, trajectoryA, trajectoryB) {
-    const finalA = trajectoryA[trajectoryA.length - 1];
-    const finalB = trajectoryB[trajectoryB.length - 1];
-    
-    const predictions = [];
-    
-    // Fire/Ice sustainability
-    if (finalA.FireIceRatio < 0.60) {
-        predictions.push(`
-            <div class="p-4 bg-red-50 border-l-4 border-red-500 rounded-r-lg mb-3">
-                <strong class="text-red-900">PATH A PREDICTION:</strong>
-                <span class="text-red-800"> Thermodynamically unsustainable. Fire/Ice ratio drops to ${finalA.FireIceRatio.toFixed(2)} - identity collapse likely.</span>
-            </div>
-        `);
-    }
-    
-    if (finalB.FireIceRatio >= 0.70) {
-        predictions.push(`
-            <div class="p-4 bg-green-50 border-l-4 border-green-500 rounded-r-lg mb-3">
-                <strong class="text-green-900">PATH B PREDICTION:</strong>
-                <span class="text-green-800"> Thermodynamically sustainable. Fire/Ice ratio maintains at ${finalB.FireIceRatio.toFixed(2)} - flourishing trajectory.</span>
-            </div>
-        `);
-    }
-    
-    // Identity coherence
-    if (finalA.A < finalB.A - 10) {
-        predictions.push(`
-            <div class="p-4 bg-yellow-50 border-l-4 border-yellow-500 rounded-r-lg mb-3">
-                <strong class="text-yellow-900">IDENTITY PREDICTION:</strong>
-                <span class="text-yellow-800"> Path B maintains stronger autobiographical continuity (A: ${Math.round(finalB.A)} vs ${Math.round(finalA.A)}). Path A risks identity fracture.</span>
-            </div>
-        `);
-    }
-    
-    // CIB production
-    if (finalB.CPR > finalA.CPR + 10) {
-        predictions.push(`
-            <div class="p-4 bg-purple-50 border-l-4 border-purple-500 rounded-r-lg mb-3">
-                <strong class="text-purple-900">LEGACY PREDICTION:</strong>
-                <span class="text-purple-800"> Path B produces significantly more enduring CIBs (CPR: ${Math.round(finalB.CPR)} vs ${Math.round(finalA.CPR)}). Greater transgenerational impact.</span>
-            </div>
-        `);
-    }
-    
-    return predictions.join('') || '<p class="text-gray-600">Both paths show similar long-term outcomes.</p>';
-}
-
-// ==========================================
-// CHART RENDERING
-// ==========================================
-
-let currentChart = null;
-
-function updateChart(caseId) {
-    const metric = document.getElementById('metric-selector').value;
-    
-    if (currentChart) {
-        currentChart.destroy();
-    }
-    
-    const trajectoryA = simulationResults.trajectoryA;
-    const trajectoryB = simulationResults.trajectoryB;
-    
-    const ctx = document.getElementById('trajectory-chart');
-    
-    const labels = trajectoryA.map(t => t.month);
-    const dataA = trajectoryA.map(t => t[metric]);
-    const dataB = trajectoryB.map(t => t[metric]);
-    
-    // Add sustainability threshold line for FireIceRatio
-    const annotations = metric === 'FireIceRatio' ? [{
-        type: 'line',
-        yMin: 0.70,
-        yMax: 0.70,
-        borderColor: 'rgb(16, 185, 129)',
-        borderWidth: 2,
-        borderDash: [5, 5],
-        label: {
-            content: 'Sustainability Threshold (0.70)',
-            enabled: true,
-            position: 'end'
-        }
-    }] : [];
-    
-    currentChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: labels,
-            datasets: [
-                {
-                    label: 'Path A (Not Chosen)',
-                    data: dataA,
-                    borderColor: 'rgb(239, 68, 68)',
-                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                    tension: 0.3,
-                    borderWidth: 3
-                },
-                {
-                    label: 'Path B (Chosen)',
-                    data: dataB,
-                    borderColor: 'rgb(16, 185, 129)',
-                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                    tension: 0.3,
-                    borderWidth: 3
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            plugins: {
-                legend: {
-                    display: true,
-                    position: 'top'
-                },
-                title: {
-                    display: true,
-                    text: `${getMetricName(metric)} Over Time (Months)`,
-                    font: {
-                        size: 16,
-                        weight: 'bold'
-                    }
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: metric !== 'FireIceRatio',
-                    max: metric === 'FireIceRatio' ? 1.5 : 100,
-                    title: {
-                        display: true,
-                        text: metric === 'FireIceRatio' ? 'Ratio' : 'Score (0-100)'
-                    }
-                },
-                x: {
-                    title: {
-                        display: true,
-                        text: 'Months'
-                    }
-                }
-            }
-        }
-    });
-}
-
-function getMetricName(metric) {
-    const names = {
-        'FireIceRatio': 'Fire/Ice Sustainability Ratio',
-        'A': 'Autobiographical Continuity (Ice)',
-        'T': 'Temporal Integration (Flux)',
-        'C': 'Prospective Coherence (Fire)',
-        'F': 'Meta-Constructive Capacity (Annealing)',
-        'MDI': 'Meaning Depth Index',
-        'LQI': 'Life Quality Integration',
-        'CPR': 'CIB Production Rate'
-    };
-    return names[metric] || metric;
-}
-
-// ==========================================
-// ACTUAL OUTCOME REVEAL
-// ==========================================
-
-function revealActualOutcome(caseId) {
-    const caseData = historicalCases[caseId];
-    const outcome = caseData.actualOutcome;
-    const container = document.getElementById('actual-outcome');
-    
-    container.classList.remove('hidden');
-    container.innerHTML = `
-        <section class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl shadow-xl p-8 border-4 border-green-400">
-            <div class="flex items-center gap-3 mb-6">
-                <span class="text-5xl">✓</span>
-                <h3 class="text-3xl font-bold text-gray-900">What Actually Happened</h3>
-            </div>
-            
-            <div class="bg-white rounded-xl p-6 mb-6">
-                <div class="flex items-center gap-4 mb-4">
-                    <span class="px-6 py-3 bg-green-600 text-white rounded-full font-bold text-xl">
-                        ${caseData.name} chose PATH ${outcome.path}
-                    </span>
-                </div>
-                
-                <p class="text-lg text-gray-700 mb-6">${outcome.description}</p>
-                
-                <div class="bg-blue-50 border-l-4 border-blue-500 p-6 mb-6">
-                    <p class="text-blue-900 italic text-lg">
-                        "${outcome.keyQuote}"
-                    </p>
-                    <p class="text-sm text-blue-700 mt-2">— ${caseData.name}</p>
-                </div>
-                
-                <h4 class="font-bold text-gray-900 mb-4">Actual Outcomes (Historical Record):</h4>
-                <div class="grid md:grid-cols-2 gap-4">
-                    ${Object.entries(outcome.metrics).map(([key, value]) => `
-                        <div class="p-4 bg-gray-50 rounded-lg">
-                            <div class="text-sm text-gray-600 mb-1">${formatMetricName(key)}</div>
-                            <div class="font-semibold text-gray-900">${value}</div>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-            
-            ${generateValidationAnalysis(caseId)}
-            
-            <div class="mt-6">
-                <button onclick="showDiscussionQuestions('${caseId}')" class="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold text-lg hover:bg-indigo-700">
-                    Discussion Questions for Class
-                </button>
-            </div>
-        </section>
-    `;
-    
-    setTimeout(() => {
-        container.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
-}
-
-function formatMetricName(key) {
-    return key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-}
-
-function generateValidationAnalysis(caseId) {
-    const caseData = historicalCases[caseId];
-    const outcome = caseData.actualOutcome;
-    const chosenPath = outcome.path === 'A' ? simulationResults.trajectoryA : simulationResults.trajectoryB;
-    const final = chosenPath[chosenPath.length - 1];
-    
-    // Check if predictions matched reality
-    const validations = [];
-    
-    if (outcome.path === 'B' && final.FireIceRatio >= 0.70) {
-        validations.push({
-            prediction: "Thermodynamic sustainability maintained",
-            actual: "Confirmed - maintained coherence long-term",
-            match: true
-        });
-    }
-    
-    if (outcome.path === 'B' && final.A > caseData.baselineScores.A) {
-        validations.push({
-            prediction: "Identity strengthened (A-score increases)",
-            actual: outcome.identityOutcome || "Identity strengthened",
-            match: true
-        });
-    }
-    
-    if (outcome.path === 'B' && final.CPR > caseData.baselineScores.CPR) {
-        validations.push({
-            prediction: "CIB production increased",
-            actual: outcome.legacyImpact || "Significant legacy created",
-            match: true
-        });
-    }
-    
-    return `
-        <div class="bg-purple-50 rounded-xl p-6 border-2 border-purple-300">
-            <h4 class="font-bold text-purple-900 mb-4">Model Validation: Did Our Predictions Match Reality?</h4>
-            <div class="space-y-3">
-                ${validations.map(v => `
-                    <div class="flex items-start gap-3 p-3 bg-white rounded-lg">
-                        <span class="text-2xl flex-shrink-0">${v.match ? '✓' : '✗'}</span>
-                        <div class="flex-1">
-                            <div class="font-semibold text-gray-900">Prediction: ${v.prediction}</div>
-                            <div class="text-sm text-gray-700">Actual: ${v.actual}</div>
-                        </div>
-                    </div>
-                `).join('')}
-            </div>
-            
-            <div class="mt-4 p-4 bg-white rounded-lg border-2 border-green-400">
-                <p class="text-sm text-gray-900">
-                    <strong class="text-green-700">Validation Result:</strong> 
-                    Our thermodynamic model correctly predicted the trajectory ${caseData.name} would experience by choosing Path ${outcome.path}.
-                    This suggests the CIB Thermodynamics framework captures real patterns of human flourishing.
-                </p>
-            </div>
+        <div class="metric-modal-section"><h4>What this measures</h4><p>${def.what}</p></div>
+        <div class="metric-modal-section">
+          <h4>Across all nine traditions</h4>
+          <div class="metric-modal-traditions">${def.traditions}</div>
         </div>
-    `;
+      </div>
+    </div>`;
+  modal.addEventListener('click', e => { if(e.target===modal) modal.remove(); });
+  modal.addEventListener('keydown', e => { if(e.key==='Escape') modal.remove(); });
+  document.body.appendChild(modal);
+  setTimeout(() => modal.querySelector('.metric-modal-close').focus(), 50);
 }
 
-// ==========================================
-// DISCUSSION QUESTIONS
-// ==========================================
-
-function showDiscussionQuestions(caseId) {
-    const caseData = historicalCases[caseId];
-    const questions = generateDiscussionQuestions(caseId);
-    
-    const container = document.getElementById('actual-outcome');
-    container.innerHTML += `
-        <section class="bg-white rounded-2xl shadow-xl p-8 mt-8">
-            <h3 class="text-2xl font-bold text-gray-900 mb-6">Discussion Questions for Class</h3>
-            
-            <div class="space-y-6">
-                ${questions.map((q, idx) => `
-                    <details class="border-2 border-gray-200 rounded-xl overflow-hidden">
-                        <summary class="p-5 bg-gray-50 cursor-pointer hover:bg-gray-100 font-semibold text-gray-900">
-                            ${idx + 1}. ${q.question}
-                        </summary>
-                        <div class="p-5 space-y-3">
-                            <div>
-                                <h5 class="font-bold text-gray-900 mb-2">Consider:</h5>
-                                <ul class="list-disc list-inside space-y-1 text-gray-700">
-                                    ${q.prompts.map(p => `<li>${p}</li>`).join('')}
-                                </ul>
-                            </div>
-                            ${q.connection ? `
-                                <div class="bg-blue-50 border-l-4 border-blue-500 p-4">
-                                    <strong class="text-blue-900">Connection to Your Life:</strong>
-                                    <p class="text-blue-800 text-sm mt-1">${q.connection}</p>
-                                </div>
-                            ` : ''}
-                        </div>
-                    </details>
-                `).join('')}
-            </div>
-            
-            <div class="mt-8 flex gap-4">
-                <button onclick="backToSelection()" class="flex-1 py-3 bg-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-300">
-                    Choose Another Case
-                </button>
-                <button onclick="window.print()" class="flex-1 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700">
-                    Print Case Study
-                </button>
-            </div>
-        </section>
-    `;
+// JOURNAL
+function jSave(k, v) {
+  try {
+    localStorage.setItem(JP+k, v);
+    if (k==='cq5') localStorage.setItem('ch8_cq5', v);
+    const sn = document.getElementById('sn-'+k);
+    if (sn) { sn.classList.add('show'); setTimeout(()=>sn.classList.remove('show'),2000); }
+  } catch(e) {}
 }
 
-function generateDiscussionQuestions(caseId) {
-    const questions = {
-        mandela: [
-            {
-                question: "The Thermodynamic Paradox: How does spending energy create energy?",
-                prompts: [
-                    "Exercise costs metabolic energy. How did it INCREASE Mandela's available energy?",
-                    "What's the difference between 'conserving energy' and 'creating capacity'?",
-                    "Can you think of times when 'resting' actually made you more tired long-term?"
-                ],
-                connection: "When are YOU in 'extraction situations' where others control most of your life? What's your BioBond protocol?"
-            },
-            {
-                question: "Self-Care as Resistance: Is this selfish or necessary?",
-                prompts: [
-                    "Guards called exercise 'pointless' - it wouldn't get him released. Were they right?",
-                    "What's the difference between self-care and self-indulgence?",
-                    "How is maintaining your identity a form of resistance to oppression?"
-                ],
-                connection: "Are you sacrificing self-care to meet others' demands? What's the long-term cost?"
-            },
-            {
-                question: "The 27-Year Timeline: Why does the simulation matter?",
-                prompts: [
-                    "If Mandela had skipped exercise for 'just' the first year, what cascade would follow?",
-                    "At what point does identity damage become irreversible?",
-                    "How did his daily choices enable South Africa's peaceful transition decades later?"
-                ],
-                connection: "What daily practices are you maintaining or abandoning? Run your own 5-year simulation."
-            }
-        ],
-        
-        boisjoly: [
-            {
-                question: "The Cost of Truth: Why was the 'easy' path actually harder?",
-                prompts: [
-                    "Calculate the metabolic cost of maintaining 'I'm a good person' while children die",
-                    "What's the difference between one-time suffering and permanent cognitive dissonance?",
-                    "Which path required MORE total energy over 5 years?"
-                ],
-                connection: "Have you ever chosen the 'easy' path that required constant rationalization? What did it cost you?"
-            },
-            {
-                question: "Moral Injury vs. Moral Courage: What's the mechanism?",
-                prompts: [
-                    "Why did limited testimony lead to identity fracture?",
-                    "Why did full truth (despite destroying his career) STRENGTHEN his identity?",
-                    "What does this tell us about the relationship between values and thermodynamic health?"
-                ],
-                connection: "Are you in a situation where your values conflict with your actions? What's the A-score trajectory?"
-            },
-            {
-                question: "Legacy Through Suffering: Was it worth it?",
-                prompts: [
-                    "Boisjoly's testimony changed engineering ethics globally. Could he have known that in 1986?",
-                    "If you won't see the results, does the meaning still exist?",
-                    "How do you calculate ROI for CIB production that outlives you?"
-                ],
-                connection: "What would you endure to prevent future harm to people you'll never meet?"
-            }
-        ],
-        
-        salk: [
-            {
-                question: "The $7 Billion Question: What did Salk optimize for?",
-                prompts: [
-                    "Financial capital maximizes wealth for one generation. CIB production compounds forever. Calculate the difference.",
-                    "Did 'giving it away' actually COST him or BENEFIT him thermodynamically?",
-                    "What's the metabolic cost of knowing poor children died because you charged for vaccine?"
-                ],
-                connection: "When have you chosen generativity over extraction? What happened to your meaning scores?"
-            },
-            {
-                question: "Cognitive Dissonance Energy Drain: The hidden cost of wealth",
-                prompts: [
-                    "If Salk had patented, how much energy would he burn daily on rationalization?",
-                    "Every news story about polio in poor countries = assault on identity. How long can you sustain that?",
-                    "Compare: Zero cognitive dissonance vs. constant rationalization. Which produces more Fire long-term?"
-                ],
-                connection: "Are you 'getting ahead' in ways that require you to not think about the consequences?"
-            },
-            {
-                question: "The Generativity Cascade: Why does giving create more?",
-                prompts: [
-                    "Salk's CPR INCREASED after giving away the patent. How is this thermodynamically possible?",
-                    "His decision influenced measles vaccine, hepatitis B, open science movement. Can you measure that CIB production?",
-                    "'Could you patent the sun?' became a civilizational meme. What's that worth?"
-                ],
-                connection: "What could you give away that would create more value than you could ever extract by keeping it?"
-            }
-        ],
-        
-        carson: [
-            {
-                question: "The Terminal Timeline: How do you spend your last Fire?",
-                prompts: [
-                    "Carson had ~2 years of metabolic capacity left. Rest peacefully or fight chemical industry?",
-                    "When Fire is almost out, what's the ethical use of remaining energy?",
-                    "She died before EPA was created. Did her CIB production 'succeed'?"
-                ],
-                connection: "If you knew you had 2 years left, what would you build with the time? (You don't know you DON'T have 2 years...)"
-            },
-            {
-                question: "Legacy vs. Comfort: Is this even a trade-off?",
-                prompts: [
-                    "Path A: Higher LQI (physical comfort), lower CPR (no legacy). Path B: Opposite. Which would YOU choose?",
-                    "Does 'dying well' mean dying comfortably or dying meaningfully?",
-                    "Carson's identity STRENGTHENED as her body failed. How is this thermodynamically possible?"
-                ],
-                connection: "What are you NOT doing because it would be uncomfortable, even though it would create lasting value?"
-            },
-            {
-                question: "The Infinite Horizon: When does your CIB production end?",
-                prompts: [
-                    "Carson died in 1964. Environmental movement still running on her CIB in 2026. Calculate the temporal breadth.",
-                    "Her C-score was 95 despite dying - vision extended beyond her death. What does this mean for meaning?",
-                    "Can you die thermodynamically 'successful' even if you die physically 'defeated'?"
-                ],
-                connection: "What are you building that will keep creating value after you're gone?"
-            }
-        ]
-    };
-    
-    return questions[caseId] || [];
-}
-
-// ==========================================
-// COMPARATIVE ANALYSIS
-// ==========================================
-
-function displayComparativeAnalysis() {
-    document.getElementById('case-selection').classList.add('hidden');
-    const container = document.getElementById('case-display');
-    container.classList.remove('hidden');
-    
-    container.innerHTML = `
-        <div class="space-y-8">
-            <div class="flex items-center gap-4 mb-6">
-                <button onclick="backToSelection()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300">
-                    ← Back to Cases
-                </button>
-                <h2 class="text-3xl font-bold text-gray-900">Comparative Analysis: Universal Patterns</h2>
-            </div>
-            
-            <section class="bg-white rounded-2xl shadow-xl p-8">
-                <h3 class="text-2xl font-bold text-gray-900 mb-6">Common Thermodynamic Patterns</h3>
-                
-                ${generateComparativeTable()}
-                
-                <div class="mt-8 space-y-6">
-                    ${generateUniversalInsights()}
-                </div>
-            </section>
-            
-            <section class="bg-gradient-to-r from-purple-50 to-blue-50 rounded-2xl shadow-xl p-8 border-2 border-purple-300">
-                <h3 class="text-2xl font-bold text-gray-900 mb-6">The Meta-Pattern: What Makes the "Hard" Path Lead to Flourishing?</h3>
-                ${generateMetaPattern()}
-            </section>
-        </div>
-    `;
-}
-
-function generateComparativeTable() {
-    const cases = Object.keys(historicalCases);
-    
-    return `
-        <div class="overflow-x-auto">
-            <table class="w-full border-2 border-gray-300">
-                <thead class="bg-gray-100">
-                    <tr>
-                        <th class="px-4 py-3 text-left border-2 border-gray-300">Figure</th>
-                        <th class="px-4 py-3 text-left border-2 border-gray-300">Baseline Vulnerability</th>
-                        <th class="px-4 py-3 text-left border-2 border-gray-300">Path A (Easy)</th>
-                        <th class="px-4 py-3 text-left border-2 border-gray-300">Path B (Hard)</th>
-                        <th class="px-4 py-3 text-left border-2 border-gray-300">Actual Choice</th>
-                        <th class="px-4 py-3 text-left border-2 border-gray-300">Long-term Result</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${cases.map(caseId => {
-                        const c = historicalCases[caseId];
-                        return `
-                            <tr class="border-t-2 border-gray-300 hover:bg-gray-50">
-                                <td class="px-4 py-3 border-2 border-gray-300 font-bold">${c.name}</td>
-                                <td class="px-4 py-3 border-2 border-gray-300 text-sm">${identifyVulnerabilities(c.baselineScores)}</td>
-                                <td class="px-4 py-3 border-2 border-gray-300 text-sm">${c.decision.pathA.name}</td>
-                                <td class="px-4 py-3 border-2 border-gray-300 text-sm">${c.decision.pathB.name}</td>
-                                <td class="px-4 py-3 border-2 border-gray-300 text-center">
-                                    <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full font-bold">
-                                        ${c.actualOutcome.path}
-                                    </span>
-                                </td>
-                                <td class="px-4 py-3 border-2 border-gray-300 text-sm">${c.actualOutcome.metrics.identityOutcome}</td>
-                            </tr>
-                        `;
-                    }).join('')}
-                </tbody>
-            </table>
-        </div>
-    `;
-}
-
-function generateUniversalInsights() {
-    return `
-        <div class="grid md:grid-cols-2 gap-6">
-            <div class="p-6 bg-blue-50 border-2 border-blue-300 rounded-xl">
-                <h4 class="font-bold text-blue-900 mb-3">Pattern 1: Authenticity Over Comfort</h4>
-                <p class="text-sm text-blue-800">
-                    <strong>All four</strong> chose the path aligned with their core identity (high MDI-Authenticity) 
-                    over the path offering external rewards or comfort. Result: Identity <em>strengthened</em> rather than fractured.
-                </p>
-            </div>
-            
-            <div class="p-6 bg-green-50 border-2 border-green-300 rounded-xl">
-                <h4 class="font-bold text-green-900 mb-3">Pattern 2: Short-term Cost, Long-term Gain</h4>
-                <p class="text-sm text-green-800">
-                    Path B always had <strong>higher initial metabolic cost</strong> but 
-                    <strong>lower total cost</strong> because no energy wasted on cognitive dissonance.
-                </p>
-            </div>
-            
-            <div class="p-6 bg-purple-50 border-2 border-purple-300 rounded-xl">
-                <h4 class="font-bold text-purple-900 mb-3">Pattern 3: Generativity Creates Capacity</h4>
-                <p class="text-sm text-purple-800">
-                    Every case: CPR increased AFTER choosing the generative path. 
-                    <strong>Giving away</strong> created more capacity than <strong>extracting</strong> ever could.
-                </p>
-            </div>
-            
-            <div class="p-6 bg-orange-50 border-2 border-orange-300 rounded-xl">
-                <h4 class="font-bold text-orange-900 mb-3">Pattern 4: Legacy Trumps Lifetime</h4>
-                <p class="text-sm text-orange-800">
-                    All chose paths that maximized CIB production <strong>beyond their lifespan</strong> 
-                    over paths that maximized personal benefit within lifespan.
-                </p>
-            </div>
-        </div>
-    `;
-}
-
-function generateMetaPattern() {
-    return `
-        <div class="space-y-4 text-gray-800">
-            <p class="text-lg">
-                Across all four cases, the <strong>"hard" path led to thermodynamic flourishing</strong> while 
-                the <strong>"easy" path led to identity degradation</strong>. Why?
-            </p>
-            
-            <div class="bg-white rounded-xl p-6">
-                <h4 class="font-bold text-gray-900 mb-4">The Universal Equation:</h4>
-                <div class="space-y-3 text-sm">
-                    <div class="p-3 bg-red-50 rounded-lg">
-                        <strong class="text-red-900">Path A (Easy):</strong>
-                        <div class="mt-1 text-red-800">
-                            Low immediate cost + High cognitive dissonance + Identity-values misalignment = 
-                            <strong>Permanent metabolic drain → Identity fracture</strong>
-                        </div>
-                    </div>
-                    
-                    <div class="p-3 bg-green-50 rounded-lg">
-                        <strong class="text-green-900">Path B (Hard):</strong>
-                        <div class="mt-1 text-green-800">
-                            High immediate cost + Zero cognitive dissonance + Perfect identity-values alignment = 
-                            <strong>One-time cost → Sustained flourishing</strong>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="bg-indigo-50 border-2 border-indigo-300 rounded-xl p-6">
-                <h4 class="font-bold text-indigo-900 mb-3">The Thermodynamic Law of Moral Courage:</h4>
-                <p class="text-indigo-900 text-lg italic">
-                    "Choices that maximize short-term comfort while violating core identity create 
-                    permanent metabolic costs that exceed the initial suffering of authentic action."
-                </p>
-            </div>
-            
-            <div class="bg-yellow-50 border-l-4 border-yellow-500 p-6">
-                <strong class="text-yellow-900">For Students:</strong>
-                <p class="text-yellow-800 mt-2">
-                    The simulations show that <strong>thermodynamic models can predict moral outcomes</strong>. 
-                    This isn't philosophy—it's physics. Your identity is a dissipative structure. 
-                    The choices you make determine whether you flourish or fracture.
-                </p>
-            </div>
-        </div>
-    `;
-}
-
-function backToSelection() {
-    document.getElementById('case-display').classList.add('hidden');
-    document.getElementById('case-display').innerHTML = '';
-    document.getElementById('case-selection').classList.remove('hidden');
-    simulationResults = null;
-    currentCase = null;
-    if (currentChart) {
-        currentChart.destroy();
-        currentChart = null;
+function loadPrediction() {
+  let pred='', source='';
+  try {
+    const p7 = localStorage.getItem('ch7_cq5')||'';
+    if (p7.trim()) { pred=p7; source='Chapter 7 Journal Q5'; }
+  } catch(e) {}
+  ['predText','journalPredText'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (pred.trim()) {
+      el.className = 'pred-retrieval-text';
+      el.innerHTML = `<span style="font-size:.68rem;opacity:.55;display:block;margin-bottom:4px">from ${source}</span>` + pred.split('\n').join('<br>');
+    } else {
+      el.className = 'pred-retrieval-empty';
+      el.textContent = 'No Chapter 7 Q5 prediction found. Complete Chapter 7\u2019s journal Q5 first.';
     }
+  });
 }
+
+function restoreJournal() {
+  ['q1','q2','q3','q4','q5'].forEach(k => {
+    const el = document.getElementById('jta-'+k);
+    if (el) { try { el.value = localStorage.getItem(JP+'c'+k)||''; } catch(e) {} }
+  });
+}
+
+// INIT
+loadPrediction();
+restoreJournal();
 </script>
-
 </body>
 </html>
